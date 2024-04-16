@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jp.co.mayekawa.labor.mapper.master.TConstOrdMapper">
+	<select id="select" resultType="jp.co.mayekawa.labor.model.master.TConstOrd">
+SELECT
+    o7_constord_prjctno AS o7ConstordPrjctno
+    , o7_constord_tykntyp AS o7ConstordTykntyp
+    , o7_constord_jcuno AS o7ConstordJcuno
+    , o7_constord_jcugyono AS o7ConstordJcugyono
+    , o7_constord_urgbmncd AS o7ConstordUrgbmncd
+FROM
+    t_constord
+	</select>
+</mapper>

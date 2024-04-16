@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jp.co.mayekawa.labor.mapper.mykri.MykriConfigMapper">
+<select id="selectOne" resultType="jp.co.mayekawa.labor.model.labor.MykConfig">
+SELECT
+    config_key
+    , config_value 
+FROM
+    myk_config 
+WHERE
+    config_key = #{configKey}
+</select>
+
+<select id="select">
+SELECT
+    config_key
+    , config_value 
+FROM
+    myk_config 
+<where>
+<if test="configKeys != null">
+    config_key IN 
+    <foreach item="configKey" collection="configKeys" separator="," open="(" close=")">
+   	#{configKey}
+    </foreach>
+</if>
+</where>
+</select>
+</mapper>

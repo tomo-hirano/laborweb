@@ -1,0 +1,8 @@
+<head xmlns:th="http://www.thymeleaf.org" th:fragment="head_fragment(title, links)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}+' | 労務費集計表取込出力'"></title>
+  <!-- bootstrap 5.3.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <th:block th:replace="${links} ?: _"/>
+</head>

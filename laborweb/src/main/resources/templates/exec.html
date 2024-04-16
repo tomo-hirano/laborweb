@@ -1,0 +1,164 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/layout :: head_fragment(title = '労務費集計表取込', links = ~{::link})">
+<link rel="stylesheet" type="text/css" th:href="@{/css/app.css}">
+</head>
+<body>
+	<div class="container-lg">
+		<div class="mb-3 mt-3">
+			<button class="btn btn-sm btn-secondary" id="backBtn">戻る</button>
+		</div>
+		<div class="card mt-3">
+			<div class="card-body">
+				<form action="#" id="form" th:action="@{./exec}" method="post" th:object="${execForm}">
+					<div class="mb-2 row">
+						<label for="note" class="col-lg-2 col-form-label">対象年月 <span class="text-danger">※</span></label>
+						<div class="col-auto">
+							<select class="form-select form-select-sm" id="closingDate" name="closingDate" th:field="*{closingDate}">
+								<option th:each="item : ${closingDateList}" th:text="${item.value}" th:value="${item.key}"></option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-2 row">
+						<label for="note" class="col-lg-2 col-form-label">対象ディレクトリ</label>
+						<div class="col-auto">
+							<select class="form-select form-select-sm" id="path" name="path" th:field="*{path}">
+								<option th:each="item : ${targetDirList}" th:text="${item.value}" th:value="${item.key}"></option>
+							</select>
+						</div>
+					</div>
+					<div class="mb-2 row">
+						<label for="note" class="col-lg-2 col-form-label">実行メモ <span class="text-danger">※</span></label>
+						<div class="col-lg-4">
+							<input class="form-control form-control-sm" type="text" id="note" name="note" maxlength="20" th:field="*{note}">
+						</div>
+						<div class="col-lg-6">
+							<span id="passwordHelpInline" class="form-text">
+								実行履歴から検索する際に利用します。20文字以内で入力してください。
+							</span>
+						</div>
+						<div class="col-lg-2"></div>
+						<div class="col-lg-10">
+							<div class="text-danger error-message" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-2"></div>
+						<div class="offset-col-lg-2 col-lg-10">
+						    <button type="submit" id="execBtn" class="btn btn-sm btn-primary">取込開始</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div class="modal fade" id="confirmExecModal" tabindex="-1" aria-labelledby="confirmExecModal" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title">確認</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<p>以下で実施します。よろしいでしょうか。</p>
+					<div class="row align-items-center">
+						<div class="col-2">対象年月</div>
+						<div class="col-auto fs-3 fw-bold" id="confirm-closing-date"></div>
+					</div>
+					<div class="row align-items-center">
+						<div class="col-2">対象ディレクトリ</div>
+						<div class="col-auto fs-3 fw-bold" id="confirm-path"></div>
+					</div>
+					<div class="row align-items-center">
+						<div class="col-2">実行メモ</div>
+						<div class="col-auto fs-3 fw-bold" id="confirm-note"></div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">やめる</button>
+					<button type="button" class="btn btn-primary" id="confirmExecBtn">実行する</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="loading" class="position-absolute top-0 start-0 w-100 h-100">
+	    <div class="text-center position-absolute top-50 start-50 w-100 translate-middle">
+	        <div class="spinner-border text-light" role="status">
+	            <span class="sr-only"></span>
+	        </div>
+	    </div>
+	</div>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+	<script th:inline="javascript">
+		<!--
+			const myModal = new bootstrap.Modal(document.getElementById('confirmExecModal'), {});
+			
+			document.getElementById('confirmExecBtn').addEventListener('click', event => {
+				document.getElementById('form').submit();
+				return false;
+			});
+
+			document.getElementById('execBtn').addEventListener('click', event => {
+				// クリック処理を停止
+				event.preventDefault();
+				// エラーメッセージ関連を削除
+				Array.from(document.getElementsByClassName('error-message')).forEach(element => {
+					element.remove();
+				});
+
+				const formEl = document.getElementById('form');
+				const noteEl = document.getElementById('note');
+				if (noteEl.value.length == 0) {
+					// 実行メモが未入力の場合は、エラーをサーバに投げる
+					formEl.submit();
+					return false;
+				}
+
+				const closingDateEl = document.getElementById('closingDate');
+				document.getElementById('confirm-closing-date').innerText = closingDateEl.options[closingDateEl.selectedIndex].label;
+				const pathEl = document.getElementById('path');
+				document.getElementById('confirm-path').innerText = (pathEl.value.length == 0 ? '－' : pathEl.options[pathEl.selectedIndex].label);
+				document.getElementById('confirm-note').innerText = noteEl.value;
+
+				myModal.show();
+			});
+
+			const btn = document.getElementById('backBtn');
+			btn.addEventListener('click', () => {
+				const contextPath = /*[[ @{/} ]]*/ '';
+				location.href = contextPath;
+			});
+
+			const remove_loading = () => {
+				document.getElementById('loading').classList.add("d-none");
+			};
+
+			const xhr = new XMLHttpRequest();
+			xhr.onreadystatechange = () => {
+				if (xhr.readyState === 4) {
+					if (xhr.status === 200) {
+						const data = JSON.parse(xhr.responseText);
+						const pathSelect = document.getElementById('path');
+						data.forEach(map => {
+							const option = document.createElement("option");
+							option.value = map.value;
+							option.text = map.label;
+							pathSelect.add(option);
+						});
+						// ロードの削除
+						remove_loading();
+					} else {
+						console.log('通信エラー');
+					}
+				}
+			};
+			xhr.open(
+				'GET',
+				'./common/getexecdir',
+				true,
+			);
+			xhr.send();
+		//-->
+	</script>
+</body>
+</html>

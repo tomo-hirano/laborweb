@@ -1,0 +1,334 @@
+package jp.co.mayekawa.labor.base;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.text.MessageFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.JobParametersInvalidException;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import com.fasterxml.jackson.dataformat.csv.CsvGenerator.Feature;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+
+import jakarta.servlet.http.HttpServletResponse;
+import jp.co.mayekawa.labor.common.MykConfigKey;
+import jp.co.mayekawa.labor.dto.DetailForm;
+import jp.co.mayekawa.labor.dto.ExecForm;
+import jp.co.mayekawa.labor.dto.ResultForm;
+import jp.co.mayekawa.labor.model.labor.LaborCsvData;
+import jp.co.mayekawa.labor.model.labor.MykBatchResult;
+import jp.co.mayekawa.labor.model.labor.RumSyu;
+
+/**
+ * 既定Controller。
+ */
+public abstract class BaseLaborController {
+
+	/**
+	 * JobLauncher
+	 */
+	@Autowired
+	JobLauncher laborJobLauncher;
+
+	/**
+	 * サービス取得処理。
+	 * 
+	 * @return 利用するサービス
+	 */
+	protected abstract BaseLaborService getService();
+
+	/**
+	 * JOB取得処理。
+	 * 
+	 * @return JOB取得処理。
+	 */
+	protected abstract Job getJob();
+
+	/**
+	 * バッチ実行画面。
+	 * 
+	 * @param model Model
+	 * @param form バッチ実行画面Form
+	 * @return バッチ実行画面ファイル名
+	 * @throws IOException ディレクトリ一覧取得時
+	 * @throws InterruptedException 
+	 */
+	@GetMapping("/exec")
+	public String exec(Model model, ExecForm form)  {
+
+		model.addAttribute("closingDateList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+
+		return "exec";
+	}
+
+	/**
+	 * バッチ対象ディレクトリ取得処理。
+	 * @return
+	 * @throws IOException
+	 * @throws InterruptedException
+	 */
+	@GetMapping("/common/getexecdir")
+	@ResponseBody
+	public ResponseEntity<List<Map<String, String>>> getExecDirectories() throws IOException, InterruptedException {
+		return ResponseEntity.ok()
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(getService().getExecDirs());
+	}
+
+	/**
+	 * バッチ実行画面。
+	 * 
+	 * @param model Model
+	 * @param form バッチ実行画面Form
+	 * @param bindingResult BindingResult
+	 * @return バッチ実行画面ファイル名
+	 * @throws IOException ディレクトリ一覧取得時
+	 * @throws JobExecutionAlreadyRunningException バッチ実行時
+	 * @throws JobRestartException バッチ実行時
+	 * @throws JobInstanceAlreadyCompleteException バッチ実行時
+	 * @throws JobParametersInvalidException バッチ実行時
+	 */
+	@PostMapping("/exec")
+	public String execBatch(Model model, @ModelAttribute @Validated ExecForm form, BindingResult bindingResult)
+			throws IOException, JobExecutionAlreadyRunningException, JobRestartException,
+			JobInstanceAlreadyCompleteException, JobParametersInvalidException {
+
+		if (bindingResult.hasErrors()) {
+			// エラーが発生していた場合は、画面を再表示するための設定を行う
+			model.addAttribute("closingDateList", getService().getBatchExecTerm());
+			model.addAttribute(form);
+			return "exec";
+		}
+
+		JobParametersBuilder builder = new JobParametersBuilder();
+		builder.addString("param.execyear", form.getClosingDate().substring(0, 4));
+		builder.addString("param.execmonth", form.getClosingDate().substring(4, 6));
+		builder.addString("param.note", form.getNote());
+		builder.addString("param.execpath", form.getPath());
+		builder.addLocalDateTime("date", LocalDateTime.now());
+
+		laborJobLauncher.run(getJob(), builder.toJobParameters());
+
+		return "redirect:/";
+	}
+
+	/**
+	 * 実行結果取得処理。
+	 * 
+	 * @param form 実行結果画面Form
+	 * @return 実行結果
+	 */
+	private List<MykBatchResult> getResult(ResultForm form) {
+
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+		Map<String, Object> param = new HashMap<>();
+		param.put("kkiym", form.getClosingDate());
+		if (form.getStartDateFrom() != null) {
+			param.put("startDateFrom", form.getStartDateFrom().format(dtf));
+		}
+		if (form.getStartDateTo() != null) {
+			param.put("startDateTo", form.getStartDateTo().plusDays(1).format(dtf));
+		}
+		if (!StringUtils.isEmpty(form.getNote())) {
+			param.put("note", form.getNote());
+		}
+
+		return getService().getResultData(param);
+	}
+
+	/**
+	 * 実行結果画面。
+	 * 
+	 * @param model Model
+	 * @param form  実行結果画面Form
+	 * @return 実行結果画面ファイル名
+	 */
+	@GetMapping("/result")
+	public String result(Model model, ResultForm form) {
+		LocalDate now = LocalDate.now();
+		form.setStartDateFrom(now.minusDays(3));
+		form.setStartDateTo(now);
+
+		Map<String, String> batchExecTerm = getService().getBatchExecTerm();
+		model.addAttribute("closingDateList", batchExecTerm);
+		
+		// フォームにキーを設定
+		form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
+
+		List<MykBatchResult> resultList = this.getResult(form);
+		model.addAttribute("resultList", resultList);
+
+		model.addAttribute(form);
+
+		return "result";
+	}
+
+	/**
+	 * 実行結果画面。
+	 * 
+	 * @param model Model
+	 * @param form  実行結果画面Form
+	 * @param bindingResult
+	 * @return 実行結果画面ファイル名
+	 */
+	@PostMapping("/result")
+	public String result(Model model, @ModelAttribute @Validated ResultForm form, BindingResult bindingResult) {
+		
+		List<MykBatchResult> resultList = this.getResult(form);
+		model.addAttribute("resultList", resultList);
+		model.addAttribute("closingDateList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+
+		return "result";
+	}
+
+	/**
+	 * 実行結果詳細画面。
+	 * 
+	 * @param jobExecutionId JOB実行ID
+	 * @param model Model
+	 * @return 実行結果詳細画面ファイル名
+	 */
+	@GetMapping("/result/{jobExecutionId}")
+	public String viewResultDetail(@PathVariable Long jobExecutionId, Model model) {
+
+		model.addAttribute("resultList", getService().getResultDetailData(jobExecutionId));
+
+		return "detail";
+	}
+
+	/**
+	 * エクセル出力処理。
+	 * 
+	 * @param jobExecutionId Job実行ID
+	 * @param response HttpServletResponse
+	 * @return エクセルファイル
+	 * @throws IOException Excel出力時
+	 */
+	@GetMapping("/result/dtl/{jobExecutionId}")
+	public ResponseEntity<StreamingResponseBody> downloadResultDetail(@PathVariable Long jobExecutionId, HttpServletResponse response) throws IOException {
+
+		// バッチ結果を取得
+		MykBatchResult batchResult = getService().getBatchResult(jobExecutionId);
+
+		// ファイル名を作成
+		String fileName = MessageFormat.format(getService().getConfigValue(MykConfigKey.DTL_EXCEL_FILE),
+				batchResult.getNote());		
+
+		return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                    HttpHeaders.CONTENT_DISPOSITION,
+                    ContentDisposition.attachment()
+                        .filename(URLEncoder.encode(fileName, "UTF-8"))
+                        .build().toString())
+                .body(os -> getService().createResultDetailWorkbook(jobExecutionId).write(os));
+    }
+
+	/**
+	 * CSV出力処理。
+	 * 
+	 * @param kkiym 対象期間
+	 * @param response HttpServletResponse
+	 * @return CSV出力
+	 * @throws IOException CSV出力時
+	 */
+	@GetMapping("/result/csv/{kkiym}")
+	public ResponseEntity<StreamingResponseBody> downloadLaborCsv(@PathVariable String kkiym, HttpServletResponse response) throws IOException {
+
+		// ファイル名を作成
+		String fileName = MessageFormat.format(getService().getConfigValue(MykConfigKey.RUMSYU_CSV_FILE),
+				StringUtils.right(kkiym, 4), LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+		
+		// JOB実行ID経由で対象データを取得する
+		List<LaborCsvData> laborCsvData = getService().getLaborCsvData(kkiym);
+
+		CsvMapper mapper = CsvMapper.builder().enable(Feature.ALWAYS_QUOTE_EMPTY_STRINGS).enable(Feature.ALWAYS_QUOTE_STRINGS).build();
+		CsvSchema schema = mapper.schemaFor(LaborCsvData.class).withHeader().withLineSeparator("\r\n");
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(
+                    HttpHeaders.CONTENT_DISPOSITION,
+                    ContentDisposition.attachment()
+                        .filename(URLEncoder.encode(fileName, "UTF-8"))
+                        .build().toString())
+                .body(os -> os.write(mapper.writer(schema).writeValueAsString(laborCsvData).getBytes("MS932")));
+    }
+
+	/**
+	 * データ明細画面。
+	 * 
+	 * @param model Model
+	 * @param form データ明細画面
+	 * @return データ明細画面ファイル名
+	 */
+	@GetMapping("/detail")
+	public String detail(Model model, DetailForm form) {
+		model.addAttribute("kkiymList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+		return "detail";
+	}
+
+	/**
+	 * データ明細画面。
+	 * 
+	 * @param model Model
+	 * @param form データ明細画面
+	 * @param bindingResult BindingResult
+	 * @return データ明細画面ファイル名
+	 * @throws IOException ディレクトリ一覧取得時
+	 * @throws JobExecutionAlreadyRunningException バッチ実行時
+	 * @throws JobRestartException バッチ実行時
+	 * @throws JobInstanceAlreadyCompleteException バッチ実行時
+	 * @throws JobParametersInvalidException バッチ実行時
+	 */
+	@PostMapping("/detail")
+	public String detail(Model model, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult)
+			throws IOException, JobExecutionAlreadyRunningException, JobRestartException,
+			JobInstanceAlreadyCompleteException, JobParametersInvalidException {
+
+		if (!bindingResult.hasErrors()) {
+			// エラーが発生していない場合は、検索処理を行う
+			RumSyu rumSyu = new RumSyu();
+			rumSyu.setKkiym(form.getKkiym());
+			rumSyu.setTancd(form.getTancd());
+			if (!StringUtils.isEmpty(form.getNote())) {
+				rumSyu.setNote(form.getNote());
+			}
+			model.addAttribute("resultList", getService().getRumSyuData(rumSyu));
+		}
+
+		model.addAttribute("kkiymList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+		return "detail";
+	}
+}

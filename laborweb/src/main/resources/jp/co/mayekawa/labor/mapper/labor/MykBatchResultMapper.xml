@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jp.co.mayekawa.labor.mapper.labor.MykBatchResultMapper">
+	<insert id="insert" parameterType="jp.co.mayekawa.labor.model.labor.MykBatchResult">
+INSERT 
+INTO myk_batch_result( 
+    job_execution_id
+    , start_time
+    , end_time
+<if test="status != null">
+    , status
+</if>
+<if test="exitCode != null">
+    , exit_code
+</if>
+    , exit_message
+    , last_updated
+    , kkiym
+    , note
+) 
+VALUES ( 
+    #{jobExecutionId}
+    , #{startTime}
+    , #{endTime}
+<if test="status != null">
+    , #{status}
+</if>
+<if test="exitCode != null">
+    , #{exitCode.exitCode}
+</if>
+    , #{exitMessage}
+    , #{lastUpdated}
+    , #{kkiym}
+    , #{note}
+)
+	</insert>
+	<update id="updateAfterJob" parameterType="jp.co.mayekawa.labor.model.labor.MykBatchResult">
+UPDATE myk_batch_result 
+SET
+    end_time = #{endTime}
+<if test="status != null">
+    , status = #{status}
+</if>
+<if test="exitCode != null">
+    , exit_code = #{exitCode}
+</if>
+<if test="exitMessage != null">
+    , exit_message = #{exitMessage}
+</if>
+    , last_updated = #{lastUpdated}
+WHERE
+    job_execution_id = #{jobExecutionId}
+	</update>
+	<select id="selectOne" parameterType="_long" resultType="jp.co.mayekawa.labor.model.labor.MykBatchResult">
+SELECT
+    job_execution_id
+    , start_time
+    , end_time
+    , status
+    , exit_code
+    , exit_message
+    , last_updated
+    , kkiym
+    , note 
+FROM
+    myk_batch_result 
+WHERE
+    job_execution_id = #{jobExecutionId} 
+	</select>
+	<select id="select" parameterType="map" resultType="jp.co.mayekawa.labor.model.labor.MykBatchResult">
+SELECT
+    job_execution_id
+    , start_time
+    , end_time
+    , status
+    , exit_code
+    , exit_message
+    , last_updated
+    , kkiym
+    , note 
+FROM
+    myk_batch_result 
+WHERE
+    kkiym = #{kkiym} 
+<if test="startDateFrom != null">
+    AND start_time &gt;= TO_DATE(#{startDateFrom}, 'YYYYMMDD') 
+</if>
+<if test="startDateTo != null">
+    AND end_time &lt; TO_DATE(#{startDateTo}, 'YYYYMMDD')
+</if>
+<if test="note != null">
+    AND note = #{note} 
+</if>
+ORDER BY
+    job_execution_id DESC
+	</select>
+</mapper>

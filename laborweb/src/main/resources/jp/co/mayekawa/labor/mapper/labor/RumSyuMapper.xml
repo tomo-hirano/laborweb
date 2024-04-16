@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="jp.co.mayekawa.labor.mapper.labor.RumSyuMapper">
+	<select id="selectCsvData" parameterType="string" resultType="jp.co.mayekawa.labor.model.labor.LaborCsvData">
+SELECT
+    X.kkiym
+    , X.tancd
+    , X.nipbrityp
+    , X.prjcttyp
+    , X.prjctno
+    , X.jcuno
+    , X.jcugyono
+    , X.hiyoftnbmncd
+    , X.sgyotyp1
+    , X.sgyotyp2
+    , X.sgyotyp3
+    , SUM(X.sgyotime) * 60 AS sgyotime 
+FROM
+    ( 
+        SELECT
+            kkiym
+            , tancd
+            , nipbrityp
+            , prjcttyp
+            , prjctno
+            , CASE 
+                WHEN jcuno = '' 
+                    THEN NULL 
+                ELSE jcuno 
+                END AS jcuno
+            , CASE 
+                WHEN jcugyono = '' 
+                    THEN NULL 
+                ELSE jcugyono 
+                END AS jcugyono
+            , hiyoftnbmncd
+            , CASE 
+                WHEN jcugyono = '' 
+                    THEN '0' 
+                WHEN COALESCE(sgyotyp1, '') = '' 
+                    THEN '15' 
+                ELSE sgyotyp1 
+                END AS sgyotyp1
+            , CASE 
+                WHEN jcugyono = '' 
+                    THEN 'SG000' 
+                WHEN COALESCE(sgyotyp2, '') = '' 
+                    THEN 'SG008' 
+                ELSE sgyotyp2 
+                END AS sgyotyp2
+            , sgyotyp3
+            , sgyotime 
+        FROM
+            rumsyu 
+        WHERE
+            kkiym = #{kkiym} 
+            AND prjctno != ''
+    ) X 
+GROUP BY
+    X.kkiym
+    , X.tancd
+    , X.nipbrityp
+    , X.prjcttyp
+    , X.prjctno
+    , X.jcuno
+    , X.jcugyono
+    , X.hiyoftnbmncd
+    , X.sgyotyp1
+    , X.sgyotyp2
+    , X.sgyotyp3 
+HAVING
+    SUM(X.sgyotime) > 0 
+ORDER BY
+    X.kkiym
+    , X.tancd
+    , X.prjctno
+    , X.jcuno
+    , X.jcugyono
+    , X.sgyotyp1
+    , X.sgyotyp2
+	</select>
+	<insert id="insertExcelData" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu">
+INSERT 
+INTO rumsyu( 
+    kkiym
+    , tancd
+    , colno
+    , sgyodate
+    , nipbrityp
+    , prjcttyp
+    , prjctno
+    , jcuno
+    , jcugyono
+    , hiyoftnbmncd
+    , sgyotyp1
+    , sgyotyp2
+    , sgyotyp3
+    , sgyotime
+    , note
+    , trkdtm
+    , trkusrid
+    , upddtm
+    , updusrid
+) 
+VALUES ( 
+    #{kkiym}
+    , #{tancd}
+    , #{colno}
+    , TO_DATE(#{sgyodate}, 'YYYYMMDD')
+    , #{nipbrityp}
+    , #{prjcttyp}
+    , #{prjctno}
+    , #{jcuno}
+    , #{jcugyono}
+    , #{hiyoftnbmncd}
+    , #{sgyotyp1}
+    , #{sgyotyp2}
+    , #{sgyotyp3}
+    , #{sgyotime}
+    , #{note}
+    , COALESCE(#{trkdtm}, current_timestamp)
+    , COALESCE(#{trkusrid}, 'batch')
+    , COALESCE(#{upddtm}, current_timestamp)
+    , COALESCE(#{updusrid}, 'batch')
+)
+	</insert>
+	<delete id="delete" parameterType="map">
+DELETE 
+FROM
+    rumsyu 
+WHERE
+    kkiym = #{kkiym} 
+    AND tancd = #{tancd} 
+<if test="isbefore != null">
+    AND sgyodate &lt;= TO_DATE(#{kkiym} || '20', 'YYYYMMDD')
+</if>
+<if test="isafter != null">
+    AND sgyodate &gt;= TO_DATE(#{kkiym} || '21', 'YYYYMMDD') 
+    AND sgyodate &lt;= TO_DATE(#{kkiym} || '31', 'YYYYMMDD')
+</if>
+	</delete>
+	<select id="select" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="jp.co.mayekawa.labor.model.labor.RumSyu">
+SELECT
+    kkiym
+    , tancd
+    , nipbrityp
+    , prjcttyp
+    , prjctno
+    , jcuno
+    , jcugyono
+    , hiyoftnbmncd
+    , sgyotyp1
+    , sgyotyp2
+    , sgyotyp3
+    , SUM(sgyotime) AS sgyotime
+    , note 
+FROM
+    rumsyu 
+WHERE
+    kkiym = #{kkiym} 
+    AND tancd = #{tancd} 
+<if test="note != null">
+    AND note = #{note} 
+</if>
+GROUP BY
+    kkiym
+    , tancd
+    , nipbrityp
+    , prjcttyp
+    , prjctno
+    , jcuno
+    , jcugyono
+    , hiyoftnbmncd
+    , sgyotyp1
+    , sgyotyp2
+    , sgyotyp3
+    , note 
+ORDER BY
+    kkiym
+    , tancd
+    , prjctno
+    , jcuno
+    , jcugyono
+    , sgyotyp1
+    , sgyotyp2
+    , sgyotyp3
+	</select>
+</mapper>

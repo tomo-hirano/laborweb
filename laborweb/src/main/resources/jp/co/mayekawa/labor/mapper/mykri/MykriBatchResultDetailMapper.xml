@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="jp.co.mayekawa.labor.mapper.mykri.MykriBatchResultDetailMapper">
+<select id="select" resultType="jp.co.mayekawa.labor.model.labor.MykBatchResultDetail">
+SELECT
+    result_detail_id
+    , file_path
+    , file_name
+    , data_count
+    , message 
+FROM
+    myk_batch_result_detail 
+WHERE
+    job_execution_id = #{jobExecutionId} 
+ORDER BY
+    file_path
+    , file_name;
+</select>
+
+<select id="countErrorMessage" parameterType="jp.co.mayekawa.labor.model.labor.MykBatchResultDetail" resultType="_int">
+SELECT
+    COUNT(message_type) 
+FROM
+    myk_batch_result_detail 
+WHERE
+    job_execution_id = #{jobExecutionId} 
+    AND message_type = #{messageType}
+</select>
+
+<insert id="insert" parameterType="jp.co.mayekawa.labor.model.labor.MykBatchResultDetail">
+INSERT 
+INTO myk_batch_result_detail( 
+    job_execution_id
+    , file_path
+    , file_name
+    , data_count
+    , message_type
+    , message
+) 
+VALUES ( 
+    #{jobExecutionId}
+    , #{filePath}
+    , #{fileName}
+    , #{dataCount}
+    , #{messageType}
+    , #{message}
+)
+</insert>
+</mapper>
