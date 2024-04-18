@@ -25,4 +25,7 @@ public final class MykConfigKey {
 
 	/** バッチ実行結果明細ファイル */
 	public static final String DTL_EXCEL_FILE = "K007";
+
+	/** 労務費集計表取込明細テンプレートエクセルファイル */
+	public static final String TEMPLATE_EXCEL_FILE = "K008";
 }

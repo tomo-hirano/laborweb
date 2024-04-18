@@ -212,21 +212,6 @@ public abstract class BaseLaborController {
 	}
 
 	/**
-	 * 実行結果詳細画面。
-	 * 
-	 * @param jobExecutionId JOB実行ID
-	 * @param model Model
-	 * @return 実行結果詳細画面ファイル名
-	 */
-	@GetMapping("/result/{jobExecutionId}")
-	public String viewResultDetail(@PathVariable Long jobExecutionId, Model model) {
-
-		model.addAttribute("resultList", getService().getResultDetailData(jobExecutionId));
-
-		return "detail";
-	}
-
-	/**
 	 * エクセル出力処理。
 	 * 
 	 * @param jobExecutionId Job実行ID
@@ -237,22 +222,19 @@ public abstract class BaseLaborController {
 	@GetMapping("/result/dtl/{jobExecutionId}")
 	public ResponseEntity<StreamingResponseBody> downloadResultDetail(@PathVariable Long jobExecutionId, HttpServletResponse response) throws IOException {
 
-		// バッチ結果を取得
-		MykBatchResult batchResult = getService().getBatchResult(jobExecutionId);
-
 		// ファイル名を作成
 		String fileName = MessageFormat.format(getService().getConfigValue(MykConfigKey.DTL_EXCEL_FILE),
-				batchResult.getNote());		
+				LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
 
 		return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(
-                    HttpHeaders.CONTENT_DISPOSITION,
-                    ContentDisposition.attachment()
-                        .filename(URLEncoder.encode(fileName, "UTF-8"))
-                        .build().toString())
-                .body(os -> getService().createResultDetailWorkbook(jobExecutionId).write(os));
-    }
+				.contentType(MediaType.APPLICATION_OCTET_STREAM)
+				.header(
+						HttpHeaders.CONTENT_DISPOSITION,
+						ContentDisposition.attachment()
+						.filename(URLEncoder.encode(fileName, "UTF-8"))
+						.build().toString())
+				.body(os -> getService().createResultDetailWorkbook(jobExecutionId).write(os));
+	}
 
 	/**
 	 * CSV出力処理。

@@ -1,6 +1,9 @@
 package jp.co.mayekawa.labor.base;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -15,11 +18,13 @@ import java.util.TreeMap;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 
 import jp.co.mayekawa.labor.common.CommonUtils;
 import jp.co.mayekawa.labor.common.MykConfigKey;
@@ -268,31 +273,57 @@ public abstract class BaseLaborService {
 	}
 
 	/**
-	 * バッチ結果詳細Book作成処理。
+	 * テンプレートファイル取得処理。
+	 * 
+	 * @return テンプレートファイル
+	 * @throws IOException ファイル出力時
+	 */
+	private InputStream getTemplateFile() throws IOException {
+
+		// テンプレートファイルを取得する
+		String templateExcelFile = this.getConfigValue(MykConfigKey.TEMPLATE_EXCEL_FILE);
+
+		// テンプレートファイルから新しい対象エクセルファイルを作成する
+		ClassPathResource resource = new ClassPathResource(templateExcelFile);
+		File file = resource.getFile();
+		try (final InputStream is = resource.getInputStream()) {
+			final byte[] data = new byte[(int) file.length()];
+			is.read(data);
+			return new ByteArrayInputStream(data);
+		}
+	}
+
+	/**
+	 * 労務費集計表取込明細エクセルファイル作成処理。
 	 * 
 	 * @param jobExecutionId Job実行ID
-	 * @return バッチ結果詳細Book
+	 * @return 労務費集計表取込明細エクセルファイル
+	 * @throws IOException ファイル出力時
 	 */
-	public XSSFWorkbook createResultDetailWorkbook(Long jobExecutionId) {
+	public Workbook createResultDetailWorkbook(Long jobExecutionId) throws IOException {
+
 		// 対象となるログ情報を取得する
 		List<MykBatchResultDetail> resultList = this.getResultDetailData(jobExecutionId);
 
-		XSSFWorkbook workbook = new XSSFWorkbook();
-		XSSFSheet sheet = workbook.createSheet();
-		// ヘッダを作成
-		Row headerRow = sheet.createRow(0);
-		String[] headerColumn = { "ファイルパス", "ファイル名", "処理結果", "処理件数" };
-		for (int i = 0, n = headerColumn.length; i < n; i++) {
-			this.setCellValue(headerRow, i, headerColumn[i]);
-		}
+		Workbook workbook = new XSSFWorkbook(this.getTemplateFile());
+		short defaultRowHeight = workbook.getSheetAt(0).getDefaultRowHeight();
+		// 最初のシートを取得する
+		Sheet sheet = workbook.getSheetAt(0);
+
 		for (int i = 0, n = resultList.size(); i < n; i++) {
 			MykBatchResultDetail result = resultList.get(i);
 			Row row = sheet.createRow(i + 1);
+			row.setHeight(defaultRowHeight);
 			this.setCellValue(row, 0, result.getFilePath());
 			this.setCellValue(row, 1, result.getFileName());
 			this.setCellValue(row, 2, result.getMessage());
 			this.setCellValue(row, 3, result.getDataCount());
 		}
+
+		for (int i = 0; i < 4; i++) {
+			sheet.autoSizeColumn(i);
+		}
+
 		return workbook;
 	}
 }
