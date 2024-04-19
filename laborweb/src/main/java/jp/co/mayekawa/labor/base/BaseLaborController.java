@@ -6,6 +6,7 @@ import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,11 +40,13 @@ import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jp.co.mayekawa.labor.common.MykConfigKey;
+import jp.co.mayekawa.labor.dto.ConfigForm;
 import jp.co.mayekawa.labor.dto.DetailForm;
 import jp.co.mayekawa.labor.dto.ExecForm;
 import jp.co.mayekawa.labor.dto.ResultForm;
 import jp.co.mayekawa.labor.model.labor.LaborCsvData;
 import jp.co.mayekawa.labor.model.labor.MykBatchResult;
+import jp.co.mayekawa.labor.model.labor.MykConfig;
 import jp.co.mayekawa.labor.model.labor.RumSyu;
 
 /**
@@ -83,6 +86,7 @@ public abstract class BaseLaborController {
 	@GetMapping("/exec")
 	public String exec(Model model, ExecForm form)  {
 
+		model.addAttribute("messageToPath", getService().getMessageToPath());
 		model.addAttribute("closingDateList", getService().getBatchExecTerm());
 		model.addAttribute(form);
 
@@ -197,7 +201,7 @@ public abstract class BaseLaborController {
 	 * 
 	 * @param model Model
 	 * @param form  実行結果画面Form
-	 * @param bindingResult
+	 * @param bindingResult BindingResult
 	 * @return 実行結果画面ファイル名
 	 */
 	@PostMapping("/result")
@@ -312,5 +316,46 @@ public abstract class BaseLaborController {
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
 		model.addAttribute(form);
 		return "detail";
+	}
+
+	/**
+	 * 設定確認・変更画面
+	 * 
+	 * @param model Model
+	 * @param form 設定確認・変更画面
+	 * @return 設定確認・変更画面ファイル名
+	 */
+	@GetMapping("/config")
+	public String config(Model model, ConfigForm form) {
+		form.setK001(this.getService().getConfigValue(MykConfigKey.END_OF_CLOSING));
+		model.addAttribute(form);
+
+		return "config";
+	}
+
+	/**
+	 * 設定確認・変更画面
+	 * 
+	 * @param model Model
+	 * @param form 設定確認・変更画面
+	 * @param bindingResult BindingResult
+	 * @return 設定確認・変更画面ファイル名
+	 */
+	@PostMapping("/config")
+	public String config(Model model, @ModelAttribute @Validated ConfigForm form, BindingResult bindingResult) {
+
+		MykConfig mykConfig = new MykConfig();
+		mykConfig.setConfigKey(MykConfigKey.END_OF_CLOSING);
+		mykConfig.setConfigValue(form.getK001());
+		
+		List<MykConfig> mykConfigList = new ArrayList<>();
+		mykConfigList.add(mykConfig);
+
+		this.getService().updateConfig(mykConfigList);
+
+		model.addAttribute("message", "更新しました。");
+		model.addAttribute(form);
+		return "config";
+		
 	}
 }

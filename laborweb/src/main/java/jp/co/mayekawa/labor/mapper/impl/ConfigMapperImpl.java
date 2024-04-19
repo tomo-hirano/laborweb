@@ -24,4 +24,12 @@ public interface ConfigMapperImpl {
 	 * @return 検索結果
 	 */
 	Collection<MykConfig> select(Collection<String> configKeys);
+
+	/**
+	 * 更新処理。
+	 * 
+	 * @param map 更新条件
+	 * @return 更新件数
+	 */
+	int updateConfigValue(MykConfig mykConfig);
 }

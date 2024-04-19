@@ -35,6 +35,7 @@ import jp.co.mayekawa.labor.mapper.impl.RumSyuMapperImpl;
 import jp.co.mayekawa.labor.model.labor.LaborCsvData;
 import jp.co.mayekawa.labor.model.labor.MykBatchResult;
 import jp.co.mayekawa.labor.model.labor.MykBatchResultDetail;
+import jp.co.mayekawa.labor.model.labor.MykConfig;
 import jp.co.mayekawa.labor.model.labor.RumSyu;
 
 /**
@@ -76,6 +77,13 @@ public abstract class BaseLaborService {
 	 */
 	protected abstract ConfigMapperImpl getConfigMapper();
 
+	/**
+	 * 対象ディレクトリ用メッセージ取得処理。
+	 * 
+	 * @return メッセージ文字列
+	 */
+	protected abstract String getMessageToPath();
+	
 	/**
 	 * バッチ結果取得処理。
 	 * 
@@ -182,7 +190,14 @@ public abstract class BaseLaborService {
 		});
 
 		LocalDate now = LocalDate.now();
-		boolean isBefore = now.getDayOfMonth() <= endOfClosing;
+
+		// 取込月切替日を元に日付を取得する。
+		LocalDate targetDate = now;
+		int endOfMonth = now.withDayOfMonth(1).plusMonths(1).minusDays(1).getDayOfMonth();
+		targetDate = (endOfMonth < endOfClosing) ? now.withDayOfMonth(endOfMonth) : now.withDayOfMonth(endOfClosing);
+		// 現在日付 < 取込付切替日を元にした日付 の場合、現在日付 - 1ヶ月から実行年月を作成する。
+		boolean isBefore = now.isBefore(targetDate);
+
 		if (isBefore) {
 			// 取込月切替日より前の日付だった場合は、開始月を減らす
 			now = now.minusMonths(1);
@@ -325,5 +340,16 @@ public abstract class BaseLaborService {
 		}
 
 		return workbook;
+	}
+
+	/**
+	 * 設定更新処理。
+	 * 
+	 * @param keyValues 設定更新条件群
+	 */
+	public void updateConfig(List<MykConfig> mykConfigList) {
+		mykConfigList.stream().forEach((mykConfig) -> {
+			this.getConfigMapper().updateConfigValue(mykConfig);
+		});
 	}
 }

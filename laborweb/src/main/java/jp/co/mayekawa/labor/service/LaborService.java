@@ -62,4 +62,9 @@ public class LaborService extends BaseLaborService {
 	protected RumSyuMapperImpl getRumSyuMapper() {
 		return this.rumSyuMapper;
 	}
+
+	@Override
+	protected String getMessageToPath() {
+		return "選択しない場合は、すべての事業所の労務費集計表を取り込みます。<br/><span class=\"text-danger\">労務費集計表を取り込む事業所を限定したい場合のみ</span>対象ディレクトリを選択してください。";
+	}
 }

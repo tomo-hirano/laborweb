@@ -62,4 +62,9 @@ public class MykriService extends BaseLaborService {
 	protected RumSyuMapperImpl getRumSyuMapper() {
 		return this.rumSyuMapper;
 	}
+
+	@Override
+	protected String getMessageToPath() {
+		return "総研は年月毎にディレクトリを作成しています。<br/><span class=\"text-danger\">労務費集計表を取り込むディレクトリを選択</span>してください。";
+	}
 }

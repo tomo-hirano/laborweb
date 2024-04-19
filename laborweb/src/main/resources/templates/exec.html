@@ -21,21 +21,20 @@
 					</div>
 					<div class="mb-2 row">
 						<label for="note" class="col-lg-2 col-form-label">対象ディレクトリ</label>
-						<div class="col-auto">
+						<div class="col-auto mb-2">
 							<select class="form-select form-select-sm" id="path" name="path" th:field="*{path}">
 								<option th:each="item : ${targetDirList}" th:text="${item.value}" th:value="${item.key}"></option>
 							</select>
+							<div class="form-text" th:utext="${messageToPath}" />
 						</div>
 					</div>
 					<div class="mb-2 row">
 						<label for="note" class="col-lg-2 col-form-label">実行メモ <span class="text-danger">※</span></label>
-						<div class="col-lg-4">
+						<div class="col-auto">
 							<input class="form-control form-control-sm" type="text" id="note" name="note" maxlength="20" th:field="*{note}">
-						</div>
-						<div class="col-lg-6">
-							<span id="passwordHelpInline" class="form-text">
-								実行履歴から検索する際に利用します。20文字以内で入力してください。
-							</span>
+							<div class="form-text">
+								実行履歴から検索する際に利用します。<span class="text-danger">20文字以内で入力</span>してください。
+							</div>
 						</div>
 						<div class="col-lg-2"></div>
 						<div class="col-lg-10">

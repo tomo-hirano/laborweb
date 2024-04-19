@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 /**
- * バッチ実行結果画面
+ * 取込結果確認画面
  */
 @Data
 public class ResultForm {

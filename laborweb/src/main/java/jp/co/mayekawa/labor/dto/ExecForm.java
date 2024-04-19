@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**
- * バッチ実行画面。
+ * 労務費集計表取込画面。
  */
 @Data
 public class ExecForm {

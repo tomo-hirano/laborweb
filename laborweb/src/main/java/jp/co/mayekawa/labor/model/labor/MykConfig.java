@@ -11,15 +11,15 @@ public class MykConfig {
 	/**
 	 * 設定キー
 	 */
-	private String configKey;
+	public String configKey;
 
 	/**
 	 * 設定値
 	 */
-	private String configValue;
+	public String configValue;
 
 	/**
 	 * 備考
 	 */
-	private String note;
+	public String note;
 }

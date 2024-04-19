@@ -3,6 +3,9 @@ package jp.co.mayekawa.labor.dto;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
+/**
+ * 取込データ確認画面。
+ */
 @Data
 public class DetailForm {
 
