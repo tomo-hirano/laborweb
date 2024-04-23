@@ -352,4 +352,14 @@ public abstract class BaseLaborService {
 			this.getConfigMapper().updateConfigValue(mykConfig);
 		});
 	}
+
+	/**
+	 * 労務費集計削除処理。
+	 * 
+	 * @param map 削除条件
+	 * @return 削除件数
+	 */
+	public int deleteRumSyu(Map<String, Object> map) {
+		return this.getRumSyuMapper().delete(map);
+	}
 }

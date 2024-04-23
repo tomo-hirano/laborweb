@@ -39,8 +39,10 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jp.co.mayekawa.labor.common.MykConfigKey;
 import jp.co.mayekawa.labor.dto.ConfigForm;
+import jp.co.mayekawa.labor.dto.DeleteForm;
 import jp.co.mayekawa.labor.dto.DetailForm;
 import jp.co.mayekawa.labor.dto.ExecForm;
 import jp.co.mayekawa.labor.dto.ResultForm;
@@ -53,6 +55,12 @@ import jp.co.mayekawa.labor.model.labor.RumSyu;
  * 既定Controller。
  */
 public abstract class BaseLaborController {
+
+	/**
+	 * HttpSession
+	 */
+	@Autowired
+	HttpSession session;
 
 	/**
 	 * JobLauncher
@@ -291,16 +299,9 @@ public abstract class BaseLaborController {
 	 * @param form データ明細画面
 	 * @param bindingResult BindingResult
 	 * @return データ明細画面ファイル名
-	 * @throws IOException ディレクトリ一覧取得時
-	 * @throws JobExecutionAlreadyRunningException バッチ実行時
-	 * @throws JobRestartException バッチ実行時
-	 * @throws JobInstanceAlreadyCompleteException バッチ実行時
-	 * @throws JobParametersInvalidException バッチ実行時
 	 */
 	@PostMapping("/detail")
-	public String detail(Model model, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult)
-			throws IOException, JobExecutionAlreadyRunningException, JobRestartException,
-			JobInstanceAlreadyCompleteException, JobParametersInvalidException {
+	public String detail(Model model, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
 
 		if (!bindingResult.hasErrors()) {
 			// エラーが発生していない場合は、検索処理を行う
@@ -316,6 +317,75 @@ public abstract class BaseLaborController {
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
 		model.addAttribute(form);
 		return "detail";
+	}
+
+	/**
+	 * 取込データ削除画面。
+	 * 
+	 * @param model Model
+	 * @param form 取込データ削除画面
+	 * @return 取込データ削除ファイル名
+	 */
+	@GetMapping("/delete")
+	public String delete(Model model, DeleteForm form) {
+		model.addAttribute("kkiymList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+		return "delete";
+	}
+
+	/**
+	 * 取込データ削除画面。
+	 * 
+	 * @param model Model
+	 * @param form 取込データ削除画面
+	 * @param bindingResult BindingResult
+	 * @return 取込データ削除ファイル名
+	 */
+	@PostMapping("/delete")
+	public String delete(Model model, @ModelAttribute @Validated DeleteForm form, BindingResult bindingResult) {
+		if (!bindingResult.hasErrors()) {
+			// エラーが発生していない場合は、検索処理を行う
+			RumSyu rumSyu = new RumSyu();
+			rumSyu.setKkiym(form.getKkiym());
+			rumSyu.setTancd(form.getTancd());
+			if (!StringUtils.isEmpty(form.getNote())) {
+				rumSyu.setNote(form.getNote());
+			}
+			model.addAttribute("resultList", getService().getRumSyuData(rumSyu));
+			// 検索条件はセッションに保存する。
+			session.setAttribute("deleteForm", form);
+		}
+
+		model.addAttribute("kkiymList", getService().getBatchExecTerm());
+		model.addAttribute(form);
+		return "delete";
+	}
+
+	/**
+	 * 取込データ削除。
+	 * 
+	 * @param model Model
+	 * @return 取込データ削除ファイル名
+	 */
+	@PostMapping("/execDelete")
+	public String execDelete(Model model) {
+
+		DeleteForm form = (DeleteForm) session.getAttribute("deleteForm");
+		
+		Map<String, Object> param = new HashMap<>();
+		param.put("kkiym", form.getKkiym());
+		param.put("tancd", form.getTancd());
+		if (!StringUtils.isEmpty(form.getNote())) {
+			param.put("note", form.getNote());
+		}
+		this.getService().deleteRumSyu(param);
+
+		model.addAttribute("kkiymList", getService().getBatchExecTerm());
+		model.addAttribute(new DeleteForm());
+
+		model.addAttribute("message", "削除しました。");
+
+		return "delete";
 	}
 
 	/**
