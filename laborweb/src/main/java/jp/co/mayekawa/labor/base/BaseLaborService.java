@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.session.RowBounds;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -25,6 +26,9 @@ import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import jp.co.mayekawa.labor.common.CommonUtils;
 import jp.co.mayekawa.labor.common.MykConfigKey;
@@ -97,36 +101,40 @@ public abstract class BaseLaborService {
 	/**
 	 * 実行結果取得処理。
 	 * 
-	 * @param param 入力パラメータ
+	 * @param param    入力パラメータ
+	 * @param pageable ページ情報
 	 * @return 実行結果
 	 */
-	public List<MykBatchResult> getResultData(Map<String, ?> param) {
+	public Page<MykBatchResult> getResultData(Map<String, ?> param, Pageable pageable) {
+		// ページ情報を作成
+		RowBounds rowBounds = new RowBounds((int) pageable.getOffset(), pageable.getPageSize());
 
-		List<MykBatchResult> resultList = getBatchResultMapper().select(param);
-
-		// 英文字のため、日本語文字にマッピングする
-		for (MykBatchResult mykBatchResult : resultList) {
+		List<MykBatchResult> resultList = this.getBatchResultMapper().select(param, rowBounds);
+		resultList.stream().forEach(record -> {
 			// ステータス
-			if (StringUtils.equals(BatchStatus.COMPLETED.name(), mykBatchResult.getStatus())) {
-				mykBatchResult.setDispStatus("○");
+			if (StringUtils.equals(BatchStatus.COMPLETED.name(), record.getStatus())) {
+				record.setDispStatus("○");
 			} else {
-				mykBatchResult.setDispStatus("×");
+				record.setDispStatus("×");
 			}
 
 			// 終了コード
-			if (StringUtils.equals(ExitStatus.COMPLETED.getExitCode(), mykBatchResult.getExitCode())) {
-				mykBatchResult.setDispExitCode("○");
+			if (StringUtils.equals(ExitStatus.COMPLETED.getExitCode(), record.getExitCode())) {
+				record.setDispExitCode("○");
 			} else {
-				mykBatchResult.setDispExitCode("×");
+				record.setDispExitCode("×");
 			}
 
 			// 会計年度
-			String kkiym = mykBatchResult.getKkiym();
-			mykBatchResult.setDispKkiym(
+			String kkiym = record.getKkiym();
+			record.setDispKkiym(
 					String.format("%s/%s", StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6)));
+		});
 
-		}
-		return resultList;
+		// 総件数を取得
+		long totalCount = this.getBatchResultMapper().count(param);
+
+		return new PageImpl<>(resultList, pageable, totalCount);
 	}
 
 	/**
@@ -261,6 +269,29 @@ public abstract class BaseLaborService {
 					String.format("%s/%s", StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6)));
 		});
 		return resultList;
+	}
+	
+	/**
+	 * 検索処理。
+	 * 
+	 * @param rumsyu 労務集計
+	 * @return 検索結果
+	 */
+	public Page<RumSyu> searchRumSyuData(RumSyu rumsyu, Pageable pageable) {
+
+		// ページ情報を作成
+		RowBounds rowBounds = new RowBounds((int)pageable.getOffset(), pageable.getPageSize());
+		// 検索
+		List<RumSyu> resultList = this.getRumSyuMapper().select(rumsyu, rowBounds);
+		resultList.stream().forEach(record -> {
+			String kkiym = record.getKkiym();
+			record.setDispKkiym(
+					String.format("%s/%s", StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6)));
+		});
+		// 総件数を取得
+		long totalCount = this.getRumSyuMapper().count(rumsyu);
+
+		return new PageImpl<>(resultList, pageable, totalCount);
 	}
 
 	/**

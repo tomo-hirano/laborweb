@@ -185,4 +185,46 @@ ORDER BY
     , sgyotyp2
     , sgyotyp3
 	</select>
+	<select id="count" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="_long">
+SELECT
+    COUNT(*) 
+FROM
+    ( 
+        SELECT
+            kkiym
+            , tancd
+            , nipbrityp
+            , prjcttyp
+            , prjctno
+            , jcuno
+            , jcugyono
+            , hiyoftnbmncd
+            , sgyotyp1
+            , sgyotyp2
+            , sgyotyp3
+            , SUM(sgyotime) AS sgyotime
+            , note 
+        FROM
+            rumsyu 
+        WHERE
+            kkiym = #{kkiym} 
+            AND tancd = #{tancd}
+<if test="note != null">
+            AND note = #{note} 
+</if>
+        GROUP BY
+            kkiym
+            , tancd
+            , nipbrityp
+            , prjcttyp
+            , prjctno
+            , jcuno
+            , jcugyono
+            , hiyoftnbmncd
+            , sgyotyp1
+            , sgyotyp2
+            , sgyotyp3
+            , note
+    ) X
+	</select>
 </mapper>

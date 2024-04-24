@@ -25,4 +25,9 @@ public class DetailForm {
 	 * 備考
 	 */
 	public String note;
+
+	/**
+	 * クリックボタン
+	 */
+	public String click;
 }

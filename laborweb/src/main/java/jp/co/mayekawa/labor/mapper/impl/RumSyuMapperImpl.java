@@ -3,6 +3,8 @@ package jp.co.mayekawa.labor.mapper.impl;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.session.RowBounds;
+
 import jp.co.mayekawa.labor.model.labor.LaborCsvData;
 import jp.co.mayekawa.labor.model.labor.RumSyu;
 
@@ -41,4 +43,21 @@ public interface RumSyuMapperImpl {
 	 * @return 検索結果
 	 */
 	List<RumSyu> select(RumSyu rumSyu);
+
+	/**
+	 * 検索処理。
+	 * 
+	 * @param rumSyu 検索条件
+	 * @param rowBounds RowBounds
+	 * @return 検索結果
+	 */
+	List<RumSyu> select(RumSyu rumSyu, RowBounds rowBounds);
+
+	/**
+	 * 件数処理。
+	 * 
+	 * @param rumSyu 検索条件
+	 * @return 件数
+	 */
+	long count(RumSyu rumSyu);
 }

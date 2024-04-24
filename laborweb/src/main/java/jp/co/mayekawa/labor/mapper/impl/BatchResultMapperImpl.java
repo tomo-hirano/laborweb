@@ -3,6 +3,8 @@ package jp.co.mayekawa.labor.mapper.impl;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.ibatis.session.RowBounds;
+
 import jp.co.mayekawa.labor.model.labor.MykBatchResult;
 
 /**
@@ -32,7 +34,15 @@ public interface BatchResultMapperImpl {
 	 * @param map 検索条件
 	 * @return 検索結果
 	 */
-	List<MykBatchResult> select(Map<String, ?> map);
+	List<MykBatchResult> select(Map<String, ?> map, RowBounds rowBounds);
+
+	/**
+	 * 件数取得処理。
+	 * 
+	 * @param map 検索条件
+	 * @return 件数取得
+	 */
+	long count(Map<String, ?> map);
 
 	/**
 	 * 検索処理。

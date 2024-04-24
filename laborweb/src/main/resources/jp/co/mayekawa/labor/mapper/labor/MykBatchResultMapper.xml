@@ -94,4 +94,22 @@ WHERE
 ORDER BY
     job_execution_id DESC
 	</select>
+
+	<select id="count" parameterType="map" resultType="_long">
+SELECT
+	COUNT(*)
+FROM
+    myk_batch_result 
+WHERE
+    kkiym = #{kkiym} 
+<if test="startDateFrom != null">
+    AND start_time &gt;= TO_DATE(#{startDateFrom}, 'YYYYMMDD') 
+</if>
+<if test="startDateTo != null">
+    AND end_time &lt; TO_DATE(#{startDateTo}, 'YYYYMMDD')
+</if>
+<if test="note != null">
+    AND note = #{note} 
+</if>
+	</select>
 </mapper>

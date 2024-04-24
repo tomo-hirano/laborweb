@@ -20,6 +20,9 @@ import org.springframework.batch.core.repository.JobExecutionAlreadyRunningExcep
 import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRestartException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -31,6 +34,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
@@ -56,17 +60,20 @@ import jp.co.mayekawa.labor.model.labor.RumSyu;
  */
 public abstract class BaseLaborController {
 
+	private final String SES_RESULT_FORM = "SES_RESULT_FORM";
+	private final String SES_DETAIL_FORM = "SES_DETAIL_FORM";
+	
 	/**
 	 * HttpSession
 	 */
 	@Autowired
-	HttpSession session;
+	protected HttpSession session;
 
 	/**
 	 * JobLauncher
 	 */
 	@Autowired
-	JobLauncher laborJobLauncher;
+	protected JobLauncher laborJobLauncher;
 
 	/**
 	 * サービス取得処理。
@@ -156,9 +163,10 @@ public abstract class BaseLaborController {
 	 * 実行結果取得処理。
 	 * 
 	 * @param form 実行結果画面Form
+	 * @param pageable ページ情報
 	 * @return 実行結果
 	 */
-	private List<MykBatchResult> getResult(ResultForm form) {
+	private Page<MykBatchResult> getResult(ResultForm form, Pageable pageable) {
 
 		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyyMMdd");
 
@@ -174,32 +182,39 @@ public abstract class BaseLaborController {
 			param.put("note", form.getNote());
 		}
 
-		return getService().getResultData(param);
+		return getService().getResultData(param, pageable);
 	}
 
 	/**
 	 * 実行結果画面。
 	 * 
 	 * @param model Model
-	 * @param form  実行結果画面Form
+	 * @param pageable ページ情報
+	 * @param form 実行結果画面Form
+	 * @param page ページ番号
 	 * @return 実行結果画面ファイル名
 	 */
 	@GetMapping("/result")
-	public String result(Model model, ResultForm form) {
-		LocalDate now = LocalDate.now();
-		form.setStartDateFrom(now.minusDays(3));
-		form.setStartDateTo(now);
+	public String result(Model model, @PageableDefault(size = 10) Pageable pageable, ResultForm form, @RequestParam(name = "page", required = false) String page) {
 
-		Map<String, String> batchExecTerm = getService().getBatchExecTerm();
+		// 対象年月の取得
+		Map<String, String> batchExecTerm = this.getService().getBatchExecTerm();
 		model.addAttribute("closingDateList", batchExecTerm);
-		
-		// フォームにキーを設定
-		form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
 
-		List<MykBatchResult> resultList = this.getResult(form);
-		model.addAttribute("resultList", resultList);
+		if (!StringUtils.isEmpty(page)) {
+			// ページ遷移で移動してきた場合
+			ResultForm sessionForm = (ResultForm) session.getAttribute(this.SES_RESULT_FORM);
+			model.addAttribute("page", this.getResult(sessionForm, pageable));
+			model.addAttribute(sessionForm);
 
-		model.addAttribute(form);
+		} else {
+			// 初期表示時の場合
+			LocalDate now = LocalDate.now();
+			form.setStartDateFrom(now.minusDays(7));
+			form.setStartDateTo(now);
+			form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
+			model.addAttribute(form);
+		}
 
 		return "result";
 	}
@@ -213,10 +228,15 @@ public abstract class BaseLaborController {
 	 * @return 実行結果画面ファイル名
 	 */
 	@PostMapping("/result")
-	public String result(Model model, @ModelAttribute @Validated ResultForm form, BindingResult bindingResult) {
+	public String result(Model model, @PageableDefault(size = 10) Pageable pageable, @ModelAttribute @Validated ResultForm form, BindingResult bindingResult) {
 		
-		List<MykBatchResult> resultList = this.getResult(form);
-		model.addAttribute("resultList", resultList);
+		if (!bindingResult.hasErrors()) {
+			// エラーが発生していない場合は、検索処理を行う
+			model.addAttribute("page", this.getResult(form, pageable));
+			// 検索条件をセッションに保存する
+			session.setAttribute(this.SES_RESULT_FORM, form);
+		}
+
 		model.addAttribute("closingDateList", getService().getBatchExecTerm());
 		model.addAttribute(form);
 
@@ -282,11 +302,25 @@ public abstract class BaseLaborController {
 	 * データ明細画面。
 	 * 
 	 * @param model Model
+	 * @param pageable ページ情報
 	 * @param form データ明細画面
+	 * @param page ページ番号
 	 * @return データ明細画面ファイル名
 	 */
 	@GetMapping("/detail")
-	public String detail(Model model, DetailForm form) {
+	public String detail(Model model, @PageableDefault(size = 10) Pageable pageable, DetailForm form, @RequestParam(name = "page", required = false) String page) {
+
+		if (!StringUtils.isEmpty(page)) {
+			DetailForm sessionForm = (DetailForm) session.getAttribute(this.SES_DETAIL_FORM);
+			RumSyu rumSyu = new RumSyu();
+			rumSyu.setKkiym(sessionForm.getKkiym());
+			rumSyu.setTancd(sessionForm.getTancd());
+			if (!StringUtils.isEmpty(sessionForm.getNote())) {
+				rumSyu.setNote(sessionForm.getNote());
+			}
+			model.addAttribute("page", getService().searchRumSyuData(rumSyu, pageable));
+		}
+
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
 		model.addAttribute(form);
 		return "detail";
@@ -296,12 +330,13 @@ public abstract class BaseLaborController {
 	 * データ明細画面。
 	 * 
 	 * @param model Model
+	 * @param pageable ページ情報
 	 * @param form データ明細画面
 	 * @param bindingResult BindingResult
 	 * @return データ明細画面ファイル名
 	 */
 	@PostMapping("/detail")
-	public String detail(Model model, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
+	public String detail(Model model,  @PageableDefault(size = 10) Pageable pageable, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
 
 		if (!bindingResult.hasErrors()) {
 			// エラーが発生していない場合は、検索処理を行う
@@ -311,7 +346,10 @@ public abstract class BaseLaborController {
 			if (!StringUtils.isEmpty(form.getNote())) {
 				rumSyu.setNote(form.getNote());
 			}
-			model.addAttribute("resultList", getService().getRumSyuData(rumSyu));
+			model.addAttribute("page", getService().searchRumSyuData(rumSyu, pageable));
+
+			// 検索条件をセッションに保存する
+			session.setAttribute(this.SES_DETAIL_FORM, form);
 		}
 
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
