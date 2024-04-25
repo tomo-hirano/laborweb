@@ -1,6 +1,6 @@
 <!DOCTYPE HTML>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="common/layout :: head_fragment(title = '労務費集計表取込', links = ~{::link})">
+<head th:replace="~{common/layout :: head_fragment(title = '労務費集計表取込', links = ~{::link})}">
 <link rel="stylesheet" type="text/css" th:href="@{/css/app.css}">
 </head>
 <body>

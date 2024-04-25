@@ -54,7 +54,7 @@ public interface RumSyuMapperImpl {
 	List<RumSyu> select(RumSyu rumSyu, RowBounds rowBounds);
 
 	/**
-	 * 件数処理。
+	 * 件数取得処理。
 	 * 
 	 * @param rumSyu 検索条件
 	 * @return 件数

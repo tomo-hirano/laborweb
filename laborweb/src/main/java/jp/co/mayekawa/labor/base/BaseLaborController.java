@@ -60,7 +60,14 @@ import jp.co.mayekawa.labor.model.labor.RumSyu;
  */
 public abstract class BaseLaborController {
 
+	/**
+	 * セッションキー：取込結果確認
+	 */
 	private final String SES_RESULT_FORM = "SES_RESULT_FORM";
+
+	/**
+	 * セッションキー：取込データ確認
+	 */
 	private final String SES_DETAIL_FORM = "SES_DETAIL_FORM";
 	
 	/**
@@ -213,6 +220,7 @@ public abstract class BaseLaborController {
 			form.setStartDateFrom(now.minusDays(7));
 			form.setStartDateTo(now);
 			form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
+			model.addAttribute("page", this.getResult(form, pageable));
 			model.addAttribute(form);
 		}
 
@@ -299,6 +307,25 @@ public abstract class BaseLaborController {
     }
 
 	/**
+	 * 取込データ確認 検索処理。
+	 * 
+	 * @param form     取込データ確認画面
+	 * @param pageable ページ情報
+	 * @return 検索結果
+	 */
+	private Page<RumSyu> searchRumSyuData(DetailForm form, Pageable pageable) {
+		RumSyu rumSyu = new RumSyu();
+		rumSyu.setKkiym(form.getKkiym());
+		if (!StringUtils.isEmpty(form.getTancd())) {
+			rumSyu.setTancd(form.getTancd());
+		}
+		if (!StringUtils.isEmpty(form.getNote())) {
+			rumSyu.setNote(form.getNote());
+		}
+		return this.getService().searchRumSyuData(rumSyu, pageable);
+	}
+
+	/**
 	 * データ明細画面。
 	 * 
 	 * @param model Model
@@ -311,14 +338,9 @@ public abstract class BaseLaborController {
 	public String detail(Model model, @PageableDefault(size = 10) Pageable pageable, DetailForm form, @RequestParam(name = "page", required = false) String page) {
 
 		if (!StringUtils.isEmpty(page)) {
+			// 検索処理
 			DetailForm sessionForm = (DetailForm) session.getAttribute(this.SES_DETAIL_FORM);
-			RumSyu rumSyu = new RumSyu();
-			rumSyu.setKkiym(sessionForm.getKkiym());
-			rumSyu.setTancd(sessionForm.getTancd());
-			if (!StringUtils.isEmpty(sessionForm.getNote())) {
-				rumSyu.setNote(sessionForm.getNote());
-			}
-			model.addAttribute("page", getService().searchRumSyuData(rumSyu, pageable));
+			model.addAttribute("page", this.searchRumSyuData(sessionForm, pageable));
 		}
 
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
@@ -339,15 +361,8 @@ public abstract class BaseLaborController {
 	public String detail(Model model,  @PageableDefault(size = 10) Pageable pageable, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
 
 		if (!bindingResult.hasErrors()) {
-			// エラーが発生していない場合は、検索処理を行う
-			RumSyu rumSyu = new RumSyu();
-			rumSyu.setKkiym(form.getKkiym());
-			rumSyu.setTancd(form.getTancd());
-			if (!StringUtils.isEmpty(form.getNote())) {
-				rumSyu.setNote(form.getNote());
-			}
-			model.addAttribute("page", getService().searchRumSyuData(rumSyu, pageable));
-
+			// 検索処理
+			model.addAttribute("page", this.searchRumSyuData(form, pageable));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_DETAIL_FORM, form);
 		}

@@ -111,6 +111,11 @@ public abstract class BaseLaborTasklet implements Tasklet {
 	protected Map<String, TConstOrd> kojJcuDataViewMap;
 
 	/**
+	 * Job実行ID
+	 */
+	protected long jobExecutionId;
+
+	/**
 	 * ロガー取得処理。
 	 * 
 	 * @return ロガー
@@ -362,7 +367,8 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			RumSyu model = new RumSyu();
 			BeanUtils.copyProperties(excelData, model);
 			this.getLogger().debug(String.format("%s", model));
-			// ファイル名を追加する
+			// 必要な情報を設定
+			model.setJobExecutionId(this.jobExecutionId);
 			model.setNote(this.file.getName());
 			getRumSyuMapper().insertExcelData(model);
 		});
@@ -786,6 +792,9 @@ public abstract class BaseLaborTasklet implements Tasklet {
 						String.format("指定したディレクトリが存在しないため、処理を終了します。　対象：%s", path)));
 				return RepeatStatus.FINISHED;
 			}
+			
+			// JOBID取得
+			this.jobExecutionId = contribution.getStepExecution().getJobExecution().getId();
 
 			String skipDir = this.getConfigValue(MykConfigKey.SKIP_DIRS);
 			List<Path> targetDirs = commonUtils.getDirList(path, skipDir);
@@ -820,7 +829,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			}
 
 			// ログの書き込み
-			this.writeBatchLogs(contribution.getStepExecution().getJobExecution().getId());
+			this.writeBatchLogs(jobExecutionId);
 
 			MykBatchResultDetail mykBatchResultDetail = new MykBatchResultDetail();
 			mykBatchResultDetail.setJobExecutionId(contribution.getStepExecution().getJobExecutionId());

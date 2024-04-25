@@ -18,7 +18,6 @@ public class DetailForm {
 	/**
 	 * 担当者コード
 	 */
-	@NotEmpty
 	private String tancd;
 
 	/**

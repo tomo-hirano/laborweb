@@ -72,6 +72,14 @@ public class RumSyu  {
 	 */
 	private double sgyotime;
 	/**
+	 * 備考
+	 */
+	private String note;
+	/**
+	 * Job実行ID
+	 */
+	private long jobExecutionId;
+	/**
 	 * 登録日時
 	 */
 	private LocalDateTime trkdtm;
@@ -87,10 +95,6 @@ public class RumSyu  {
 	 * 更新ユーザID
 	 */
 	private String updusrid;
-	/**
-	 * 備考
-	 */
-	private String note;
 
 	/**
 	 * キー項目取得。

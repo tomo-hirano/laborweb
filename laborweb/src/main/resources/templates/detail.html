@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="common/layout :: head_fragment(title = '取込データ確認', links = ~{::link})">
+<head th:replace="~{common/layout :: head_fragment(title = '取込データ確認', links = ~{::link})}">
 </head>
 <body>
 	<div class="container-lg">
@@ -17,10 +17,9 @@
 								<option th:each="item : ${kkiymList}" th:text="${item.value}" th:value="${item.key}"></option>
 							</select>
 						</div>
-						<label for="note" class="col-lg-2 col-form-label">担当者コード <span class="text-danger">※</span></label>
+						<label for="note" class="col-lg-2 col-form-label">担当者コード</label>
 						<div class="col-auto">
 							<input type="text" class="form-control form-control-sm" id="tancd" name="tancd" th:field="*{tancd}">
-							<div class="text-danger error-message" th:if="${#fields.hasErrors('tancd')}" th:errors="*{tancd}"></div>
 						</div>
 					</div>
 					<div class="mb-2 row">

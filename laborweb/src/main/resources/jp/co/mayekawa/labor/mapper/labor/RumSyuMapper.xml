@@ -97,6 +97,7 @@ INTO rumsyu(
     , sgyotyp3
     , sgyotime
     , note
+    , job_execution_id
     , trkdtm
     , trkusrid
     , upddtm
@@ -118,6 +119,7 @@ VALUES (
     , #{sgyotyp3}
     , #{sgyotime}
     , #{note}
+    , #{jobExecutionId}
     , COALESCE(#{trkdtm}, current_timestamp)
     , COALESCE(#{trkusrid}, 'batch')
     , COALESCE(#{upddtm}, current_timestamp)
@@ -139,7 +141,9 @@ WHERE
     AND sgyodate &lt;= TO_DATE(#{kkiym} || '31', 'YYYYMMDD')
 </if>
 	</delete>
-	<select id="select" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="jp.co.mayekawa.labor.model.labor.RumSyu">
+
+  <!-- 検索処理共通 -->
+  <sql id="inc_select">
 SELECT
     kkiym
     , tancd
@@ -158,7 +162,9 @@ FROM
     rumsyu 
 WHERE
     kkiym = #{kkiym} 
+<if test="tancd != null">
     AND tancd = #{tancd} 
+</if>
 <if test="note != null">
     AND note = #{note} 
 </if>
@@ -175,6 +181,11 @@ GROUP BY
     , sgyotyp2
     , sgyotyp3
     , note 
+  </sql>
+
+  <!-- 検索処理 -->
+  <select id="select" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="jp.co.mayekawa.labor.model.labor.RumSyu">
+<include refid="inc_select" />
 ORDER BY
     kkiym
     , tancd
@@ -184,47 +195,15 @@ ORDER BY
     , sgyotyp1
     , sgyotyp2
     , sgyotyp3
-	</select>
-	<select id="count" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="_long">
+  </select>
+
+  <!-- 件数取得処理 -->
+  <select id="count" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu" resultType="_long">
 SELECT
     COUNT(*) 
 FROM
     ( 
-        SELECT
-            kkiym
-            , tancd
-            , nipbrityp
-            , prjcttyp
-            , prjctno
-            , jcuno
-            , jcugyono
-            , hiyoftnbmncd
-            , sgyotyp1
-            , sgyotyp2
-            , sgyotyp3
-            , SUM(sgyotime) AS sgyotime
-            , note 
-        FROM
-            rumsyu 
-        WHERE
-            kkiym = #{kkiym} 
-            AND tancd = #{tancd}
-<if test="note != null">
-            AND note = #{note} 
-</if>
-        GROUP BY
-            kkiym
-            , tancd
-            , nipbrityp
-            , prjcttyp
-            , prjctno
-            , jcuno
-            , jcugyono
-            , hiyoftnbmncd
-            , sgyotyp1
-            , sgyotyp2
-            , sgyotyp3
-            , note
+<include refid="inc_select" />
     ) X
-	</select>
+  </select>
 </mapper>
