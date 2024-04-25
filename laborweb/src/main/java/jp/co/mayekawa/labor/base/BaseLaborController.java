@@ -3,7 +3,6 @@ package jp.co.mayekawa.labor.base;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.text.MessageFormat;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -175,16 +174,8 @@ public abstract class BaseLaborController {
 	 */
 	private Page<MykBatchResult> getResult(ResultForm form, Pageable pageable) {
 
-		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyyMMdd");
-
 		Map<String, Object> param = new HashMap<>();
 		param.put("kkiym", form.getClosingDate());
-		if (form.getStartDateFrom() != null) {
-			param.put("startDateFrom", form.getStartDateFrom().format(dtf));
-		}
-		if (form.getStartDateTo() != null) {
-			param.put("startDateTo", form.getStartDateTo().plusDays(1).format(dtf));
-		}
 		if (!StringUtils.isEmpty(form.getNote())) {
 			param.put("note", form.getNote());
 		}
@@ -212,16 +203,17 @@ public abstract class BaseLaborController {
 			// ページ遷移で移動してきた場合
 			ResultForm sessionForm = (ResultForm) session.getAttribute(this.SES_RESULT_FORM);
 			model.addAttribute("page", this.getResult(sessionForm, pageable));
+			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(sessionForm.getClosingDate()));
 			model.addAttribute(sessionForm);
 
 		} else {
 			// 初期表示時の場合
-			LocalDate now = LocalDate.now();
-			form.setStartDateFrom(now.minusDays(7));
-			form.setStartDateTo(now);
 			form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
 			model.addAttribute("page", this.getResult(form, pageable));
+			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			model.addAttribute(form);
+			// 検索条件をセッションに保存する
+			session.setAttribute(this.SES_RESULT_FORM, form);
 		}
 
 		return "result";
@@ -241,6 +233,7 @@ public abstract class BaseLaborController {
 		if (!bindingResult.hasErrors()) {
 			// エラーが発生していない場合は、検索処理を行う
 			model.addAttribute("page", this.getResult(form, pageable));
+			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_RESULT_FORM, form);
 		}
@@ -249,6 +242,21 @@ public abstract class BaseLaborController {
 		model.addAttribute(form);
 
 		return "result";
+	}
+
+	/**
+	 * 取込結果確認詳細画面。
+	 * 
+	 * @param jobExecutionId Job実行ID
+	 * @param model Model
+	 * @param pageable ページ情報
+	 * @param form 取込結果確認詳細画面
+	 * @return 取込結果確認詳細画面ファイル名
+	 */
+	@GetMapping("/result/view/{jobExecutionId}")
+	public String result(@PathVariable Long jobExecutionId, Model model, @PageableDefault(size = 10) Pageable pageable, ResultForm form) {
+		model.addAttribute("page", this.getService().searchMykBatchResult(jobExecutionId, pageable));
+		return "result-view";
 	}
 
 	/**
@@ -273,7 +281,7 @@ public abstract class BaseLaborController {
 						ContentDisposition.attachment()
 						.filename(URLEncoder.encode(fileName, "UTF-8"))
 						.build().toString())
-				.body(os -> getService().createResultDetailWorkbook(jobExecutionId).write(os));
+				.body(os -> this.getService().createResultDetailWorkbook(jobExecutionId).write(os));
 	}
 
 	/**

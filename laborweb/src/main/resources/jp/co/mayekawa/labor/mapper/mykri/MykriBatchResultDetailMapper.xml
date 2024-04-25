@@ -2,6 +2,16 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper
 	namespace="jp.co.mayekawa.labor.mapper.mykri.MykriBatchResultDetailMapper">
+
+<!-- 取込結果明細検共通 -->
+<sql id="inc_select">
+FROM
+    myk_batch_result_detail 
+WHERE
+    job_execution_id = #{jobExecutionId} 
+</sql>
+
+<!-- 取込結果明細検索処理 -->
 <select id="select" resultType="jp.co.mayekawa.labor.model.labor.MykBatchResultDetail">
 SELECT
     result_detail_id
@@ -9,13 +19,17 @@ SELECT
     , file_name
     , data_count
     , message 
-FROM
-    myk_batch_result_detail 
-WHERE
-    job_execution_id = #{jobExecutionId} 
+<include refid="inc_select" />
 ORDER BY
     file_path
-    , file_name;
+    , file_name
+</select>
+
+<!-- 取込結果明細件数取得処理 -->
+<select id="count" resultType="_long">
+SELECT
+    COUNT(*)
+<include refid="inc_select" />
 </select>
 
 <select id="countErrorMessage" parameterType="jp.co.mayekawa.labor.model.labor.MykBatchResultDetail" resultType="_int">

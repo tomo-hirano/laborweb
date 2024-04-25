@@ -124,11 +124,6 @@ public abstract class BaseLaborService {
 			} else {
 				record.setDispExitCode("×");
 			}
-
-			// 会計年度
-			String kkiym = record.getKkiym();
-			record.setDispKkiym(
-					String.format("%s/%s", StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6)));
 		});
 
 		// 総件数を取得
@@ -148,7 +143,7 @@ public abstract class BaseLaborService {
 		// パスを取得
 		Path path = Paths.get(getConfigValue(MykConfigKey.FILE_ROOT_PATH));
 
-		List<MykBatchResultDetail> resultList = getBatchResultDetailMapper().select(jobExecutionId.longValue());
+		List<MykBatchResultDetail> resultList = this.getBatchResultDetailMapper().select(jobExecutionId.longValue());
 		for (MykBatchResultDetail mykBatchResultDetail : resultList) {
 			// ファイルパスの一部を削除
 			mykBatchResultDetail.setFilePath(StringUtils.remove(mykBatchResultDetail.getFilePath(), path.toString()));
@@ -340,6 +335,34 @@ public abstract class BaseLaborService {
 	}
 
 	/**
+	 * 労務費集計表取込明細取得処理。
+	 * 
+	 * @param jobExecutionId Job実行ID
+	 * @param pageable ページ情報
+	 * @return 労務費集計表取込明細情報
+	 */
+	public Page<MykBatchResultDetail> searchMykBatchResult(Long jobExecutionId, Pageable pageable) {
+
+		// ページ情報を作成
+		RowBounds rowBounds = new RowBounds((int) pageable.getOffset(), pageable.getPageSize());
+
+		// パスを取得
+		Path path = Paths.get(getConfigValue(MykConfigKey.FILE_ROOT_PATH));
+
+		// データ取得
+		List<MykBatchResultDetail> resultList = this.getBatchResultDetailMapper().select(jobExecutionId.longValue(), rowBounds);
+
+		for (MykBatchResultDetail mykBatchResultDetail : resultList) {
+			// ファイルパスの一部を削除
+			mykBatchResultDetail.setFilePath(StringUtils.remove(mykBatchResultDetail.getFilePath(), path.toString()));
+		}
+
+		long totalCount = this.getBatchResultDetailMapper().count(jobExecutionId.longValue());
+
+		return new PageImpl<>(resultList, pageable, totalCount);
+	}
+
+	/**
 	 * 労務費集計表取込明細エクセルファイル作成処理。
 	 * 
 	 * @param jobExecutionId Job実行ID
@@ -392,5 +415,16 @@ public abstract class BaseLaborService {
 	 */
 	public int deleteRumSyu(Map<String, Object> map) {
 		return this.getRumSyuMapper().delete(map);
+	}
+
+	/**
+	 * CSVダウンロードボタンラベル作成処理。
+	 * 
+	 * @param kkiym 会計年度
+	 * @return ラベル名
+	 */
+	public String makeCsvBtnLbl(String kkiym) {
+		String label = "%s年%s月分CSVファイル出力";
+		return String.format(label, StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6));
 	}
 }
