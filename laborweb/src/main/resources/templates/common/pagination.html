@@ -11,17 +11,17 @@
       <nav>
         <ul class="pagination">
           <!-- 前へ -->
-          <li th:if="${page.hasPrevious()}" class="page-item">
+          <li th:if="${ph.hasPrevious()}" class="page-item">
             <a class="page-link"
-              th:href="@{${url}(page=${page.number - 1})}">
+              th:href="@{${url}(page=${ph.number - 1})}">
               前へ
             </a>
           </li>
 
           <!-- ページ番号 -->
           <th:block
-            th:each="i: ${#numbers.sequence(0, page.totalPages - 1)}"
-            th:switch="${page.number}">
+            th:each="i: ${#numbers.sequence(ph.firstPageNumber, ph.lastPageNumber - 1)}"
+            th:switch="${ph.number}">
             <li th:case="${i}" class="page-item active">
               <a class="page-link"
                 th:text="${i + 1}">
@@ -36,9 +36,9 @@
           </th:block>
 
           <!-- 次へ -->
-          <li th:if="${page.hasNext()}" class="page-item">
+          <li th:if="${ph.hasNext()}" class="page-item">
             <a class="page-link"
-              th:href="@{${url}(page=${page.number + 1})}">
+              th:href="@{${url}(page=${ph.number + 1})}">
               次へ
             </a>
           </li>

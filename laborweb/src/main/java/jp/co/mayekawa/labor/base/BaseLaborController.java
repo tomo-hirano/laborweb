@@ -44,6 +44,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jp.co.mayekawa.labor.common.MykConfigKey;
+import jp.co.mayekawa.labor.common.PagenationHelper;
 import jp.co.mayekawa.labor.dto.ConfigForm;
 import jp.co.mayekawa.labor.dto.DeleteForm;
 import jp.co.mayekawa.labor.dto.DetailForm;
@@ -51,6 +52,7 @@ import jp.co.mayekawa.labor.dto.ExecForm;
 import jp.co.mayekawa.labor.dto.ResultForm;
 import jp.co.mayekawa.labor.model.labor.LaborCsvData;
 import jp.co.mayekawa.labor.model.labor.MykBatchResult;
+import jp.co.mayekawa.labor.model.labor.MykBatchResultDetail;
 import jp.co.mayekawa.labor.model.labor.MykConfig;
 import jp.co.mayekawa.labor.model.labor.RumSyu;
 
@@ -202,14 +204,19 @@ public abstract class BaseLaborController {
 		if (!StringUtils.isEmpty(page)) {
 			// ページ遷移で移動してきた場合
 			ResultForm sessionForm = (ResultForm) session.getAttribute(this.SES_RESULT_FORM);
-			model.addAttribute("page", this.getResult(sessionForm, pageable));
+
+			Page<MykBatchResult> pageData = this.getResult(sessionForm, pageable);
+			model.addAttribute("page", pageData);
+			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(sessionForm.getClosingDate()));
 			model.addAttribute(sessionForm);
 
 		} else {
 			// 初期表示時の場合
 			form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
-			model.addAttribute("page", this.getResult(form, pageable));
+			Page<MykBatchResult> pageData = this.getResult(form, pageable);
+			model.addAttribute("page", pageData);
+			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			model.addAttribute(form);
 			// 検索条件をセッションに保存する
@@ -232,7 +239,9 @@ public abstract class BaseLaborController {
 		
 		if (!bindingResult.hasErrors()) {
 			// エラーが発生していない場合は、検索処理を行う
-			model.addAttribute("page", this.getResult(form, pageable));
+			Page<MykBatchResult> pageData = this.getResult(form, pageable);
+			model.addAttribute("page", pageData);
+			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_RESULT_FORM, form);
@@ -255,7 +264,9 @@ public abstract class BaseLaborController {
 	 */
 	@GetMapping("/result/view/{jobExecutionId}")
 	public String result(@PathVariable Long jobExecutionId, Model model, @PageableDefault(size = 10) Pageable pageable, ResultForm form) {
-		model.addAttribute("page", this.getService().searchMykBatchResult(jobExecutionId, pageable));
+		Page<MykBatchResultDetail> pageData = this.getService().searchMykBatchResult(jobExecutionId, pageable);
+		model.addAttribute("page", pageData);
+		model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 		return "result-view";
 	}
 
@@ -348,11 +359,17 @@ public abstract class BaseLaborController {
 		if (!StringUtils.isEmpty(page)) {
 			// 検索処理
 			DetailForm sessionForm = (DetailForm) session.getAttribute(this.SES_DETAIL_FORM);
-			model.addAttribute("page", this.searchRumSyuData(sessionForm, pageable));
+
+			Page<RumSyu> pageData = this.searchRumSyuData(sessionForm, pageable);
+			model.addAttribute("page", pageData);
+			// ページ情報
+			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 		}
 
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
 		model.addAttribute(form);
+
+
 		return "detail";
 	}
 
@@ -366,11 +383,14 @@ public abstract class BaseLaborController {
 	 * @return データ明細画面ファイル名
 	 */
 	@PostMapping("/detail")
-	public String detail(Model model,  @PageableDefault(size = 10) Pageable pageable, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
+	public String detail(Model model, @PageableDefault(size = 10) Pageable pageable, @ModelAttribute @Validated DetailForm form, BindingResult bindingResult) {
 
 		if (!bindingResult.hasErrors()) {
 			// 検索処理
-			model.addAttribute("page", this.searchRumSyuData(form, pageable));
+			Page<RumSyu> pageData = this.searchRumSyuData(form, pageable);
+			model.addAttribute("page", pageData);
+			// ページ情報
+			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_DETAIL_FORM, form);
 		}
