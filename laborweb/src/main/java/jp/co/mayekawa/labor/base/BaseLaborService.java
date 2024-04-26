@@ -424,7 +424,7 @@ public abstract class BaseLaborService {
 	 * @return ラベル名
 	 */
 	public String makeCsvBtnLbl(String kkiym) {
-		String label = "%s年%s月分CSVファイル出力";
-		return String.format(label, StringUtils.substring(kkiym, 2, 4), StringUtils.substring(kkiym, 4, 6));
+		return String.format(this.getConfigValue(MykConfigKey.CSV_DOWNLOAD_LABEL), StringUtils.substring(kkiym, 2, 4),
+				StringUtils.substring(kkiym, 4, 6));
 	}
 }

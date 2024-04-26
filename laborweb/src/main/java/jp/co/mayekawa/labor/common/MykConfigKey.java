@@ -28,4 +28,7 @@ public final class MykConfigKey {
 
 	/** 労務費集計表取込明細テンプレートエクセルファイル */
 	public static final String TEMPLATE_EXCEL_FILE = "K008";
+
+	/** CSVダウンロードラベル */
+	public static final String CSV_DOWNLOAD_LABEL = "K009";
 }
