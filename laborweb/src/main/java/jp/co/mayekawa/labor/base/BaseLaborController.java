@@ -364,11 +364,13 @@ public abstract class BaseLaborController {
 			model.addAttribute("page", pageData);
 			// ページ情報
 			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+			model.addAttribute(sessionForm);
+		} else {
+			// 通常遷移
+			model.addAttribute(form);
 		}
 
 		model.addAttribute("kkiymList", getService().getBatchExecTerm());
-		model.addAttribute(form);
-
 
 		return "detail";
 	}
