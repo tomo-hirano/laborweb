@@ -74,9 +74,12 @@ public class MykBatchResult {
 	private String note;
 
 	/**
-	 * ダウンロード可否
+	 * 詳細表示可否。
+	 * 
+	 * @return 詳細を表示できる場合はtrue、そうでなければfalse
 	 */
-	public boolean isCsvDownload() {
-		return StringUtils.equals(ExitStatus.COMPLETED.getExitCode(), this.exitCode);
+	public boolean isViewDetail() {
+		return !(StringUtils.equals(ExitStatus.FAILED.getExitCode(), this.exitCode)
+				|| StringUtils.equals("対象ファイルが存在しなかったため、処理を終了します。", this.exitMessage));
 	}
 }

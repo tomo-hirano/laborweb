@@ -37,6 +37,14 @@ public interface BatchResultMapperImpl {
 	List<MykBatchResult> select(Map<String, ?> map, RowBounds rowBounds);
 
 	/**
+	 * CSV DL判定件数取得処理。
+	 * 
+	 * @param map 検索条件
+	 * @return 件数取得
+	 */
+	long countDownloadableResult(String kkiym);
+
+	/**
 	 * 件数取得処理。
 	 * 
 	 * @param map 検索条件

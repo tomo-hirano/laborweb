@@ -108,4 +108,16 @@ SELECT
 	COUNT(*)
 <include refid="inc_select" />
   </select>
+
+  <!-- CSV DL判定件数取得処理 -->
+  <select id="countDownloadableResult" resultType="_long">
+SELECT
+    COUNT(*) 
+FROM
+    myk_batch_result 
+WHERE
+    kkiym = #{kkiym} 
+    AND exit_code = 'COMPLETED' 
+    AND exit_message != '対象ファイルが存在しなかったため、処理を終了します。'
+  </select>
 </mapper>

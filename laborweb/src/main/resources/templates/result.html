@@ -34,14 +34,14 @@
 				</form>
 			</div>
 		</div>
-		<div class="mt-3">
+    <div class="mt-3">
       <div th:if="${page != null && page.totalPages > 0}">
-        <div class="text-end">
+        <div class="text-end" th:if="${isDownloadableCsv}">
           <a th:href="@{./result/csv/{closingDate}(closingDate=*{resultForm.closingDate})}" class="btn btn-primary"><i class="bi bi-file-earmark-arrow-down"></i>&nbsp;<span th:text="${csvLabel}"></span></a>
         </div>
       </div>
-			<table class="table table-sm table-striped mt-3">
-				<thead class="table-light">
+      <table class="table table-sm table-striped mt-3">
+        <thead class="table-light">
           <th scope="col">&nbsp;</th>
           <th>開始日時</th>
           <th>終了日時</td>
@@ -50,36 +50,42 @@
           <th>終了<br>ﾒｯｾｰｼﾞ</td>
           <th>実行ﾒﾓ</td>
           <th>&nbsp;</td>
-				</thead>
-				<tbody>
+        </thead>
+        <tbody>
           <tr th:each="result : ${page}" th:object="${result}">
-						<td>
-              <a th:href="@{./result/view/{jobExecutionId}(jobExecutionId=*{jobExecutionId})}" class="btn btn-sm btn-secondary">詳細</a>
-						</td>
-						<td th:text="*{#temporals.format(startTime, 'MM/dd HH:mm')}"></td>
-						<td th:text="*{#temporals.format(endTime, 'MM/dd HH:mm')}"></td>
-						<td th:text="*{dispStatus}"></td>
-						<td th:text="*{dispExitCode}"></td>
-						<td th:text="*{exitMessage}"></td>
-						<td th:text="*{note}"></td>
-						<td>
-              <a th:href="@{./result/dtl/{jobExecutionId}(jobExecutionId=*{jobExecutionId})}" class="btn btn-sm btn-secondary">詳細DL</a>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		<th:block th:insert="common/pagination :: pagination"></th:block>
-	</div>
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-	<script th:inline="javascript">
-	<!--
-		const btn = document.getElementById('backBtn');
-		btn.addEventListener('click', () => {
-			const contextPath = /*[[ @{/} ]]*/ '';
-			location.href = contextPath;
-		});
-	//-->
-	</script>
+            <td>
+              <th:block th:if="*{viewDetail}">
+                <a th:href="@{./result/view/{jobExecutionId}(jobExecutionId=*{jobExecutionId})}" class="btn btn-sm btn-secondary">詳細</a>
+              </th:block>
+              <th:block th:unless="*{viewDetail}">&nbsp;</th:block>
+            </td>
+            <td th:text="*{#temporals.format(startTime, 'MM/dd HH:mm')}"></td>
+            <td th:text="*{#temporals.format(endTime, 'MM/dd HH:mm')}"></td>
+            <td th:text="*{dispStatus}"></td>
+            <td th:text="*{dispExitCode}"></td>
+            <td th:text="*{exitMessage}"></td>
+            <td th:text="*{note}"></td>
+            <td>
+              <th:block th:if="*{viewDetail}">
+                <a th:href="@{./result/dtl/{jobExecutionId}(jobExecutionId=*{jobExecutionId})}" class="btn btn-sm btn-secondary">詳細DL</a>
+              </th:block>
+              <th:block th:unless="*{viewDetail}">&nbsp;</th:block>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <th:block th:insert="common/pagination :: pagination"></th:block>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script th:inline="javascript">
+  <!--
+    const btn = document.getElementById('backBtn');
+    btn.addEventListener('click', () => {
+      const contextPath = /*[[ @{/} ]]*/ '';
+      location.href = contextPath;
+    });
+  //-->
+  </script>
 </body>
 </html>

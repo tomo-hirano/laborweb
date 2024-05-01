@@ -209,6 +209,7 @@ public abstract class BaseLaborController {
 			model.addAttribute("page", pageData);
 			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(sessionForm.getClosingDate()));
+			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(sessionForm.getClosingDate()));
 			model.addAttribute(sessionForm);
 
 		} else {
@@ -217,6 +218,7 @@ public abstract class BaseLaborController {
 			Page<MykBatchResult> pageData = this.getResult(form, pageable);
 			model.addAttribute("page", pageData);
 			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(form.getClosingDate()));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			model.addAttribute(form);
 			// 検索条件をセッションに保存する
@@ -242,6 +244,7 @@ public abstract class BaseLaborController {
 			Page<MykBatchResult> pageData = this.getResult(form, pageable);
 			model.addAttribute("page", pageData);
 			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(form.getClosingDate()));
 			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_RESULT_FORM, form);

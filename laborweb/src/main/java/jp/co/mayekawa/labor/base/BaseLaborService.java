@@ -265,7 +265,17 @@ public abstract class BaseLaborService {
 		});
 		return resultList;
 	}
-	
+
+	/**
+	 * CSVダウンロード判定フラグ。
+	 * 
+	 * @param rumsyu 労務集計
+	 * @return ダウンロードできる場合はtrue、そうでなければfalse
+	 */
+	public boolean isDownloadableCsv(String kkiym) {
+		return this.getBatchResultMapper().countDownloadableResult(kkiym) > 0;
+	}
+
 	/**
 	 * 検索処理。
 	 * 
