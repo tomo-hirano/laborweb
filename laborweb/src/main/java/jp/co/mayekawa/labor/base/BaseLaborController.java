@@ -36,6 +36,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.dataformat.csv.CsvGenerator.Feature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
@@ -107,11 +108,15 @@ public abstract class BaseLaborController {
 	 * @throws InterruptedException 
 	 */
 	@GetMapping("/exec")
-	public String exec(Model model, ExecForm form)  {
+	public String exec(@ModelAttribute("exec") String exec, Model model, ExecForm form)  {
 
 		model.addAttribute("messageToPath", getService().getMessageToPath());
 		model.addAttribute("closingDateList", getService().getBatchExecTerm());
 		model.addAttribute(form);
+
+		if (!StringUtils.isEmpty(exec)) {
+			model.addAttribute("message", "指定した条件で取込処理を開始しました。処理結果は【取込結果確認】よりご確認ください。");
+		}
 
 		return "exec";
 	}
@@ -133,6 +138,7 @@ public abstract class BaseLaborController {
 	/**
 	 * バッチ実行画面。
 	 * 
+	 * @param redirectAttributes RedirectAttributes
 	 * @param model Model
 	 * @param form バッチ実行画面Form
 	 * @param bindingResult BindingResult
@@ -144,7 +150,7 @@ public abstract class BaseLaborController {
 	 * @throws JobParametersInvalidException バッチ実行時
 	 */
 	@PostMapping("/exec")
-	public String execBatch(Model model, @ModelAttribute @Validated ExecForm form, BindingResult bindingResult)
+	public String execBatch(RedirectAttributes redirectAttributes, Model model, @ModelAttribute @Validated ExecForm form, BindingResult bindingResult)
 			throws IOException, JobExecutionAlreadyRunningException, JobRestartException,
 			JobInstanceAlreadyCompleteException, JobParametersInvalidException {
 
@@ -164,7 +170,9 @@ public abstract class BaseLaborController {
 
 		laborJobLauncher.run(getJob(), builder.toJobParameters());
 
-		return "redirect:/";
+		redirectAttributes.addFlashAttribute("exec", "1");
+
+		return "redirect:/exec";
 	}
 
 	/**
@@ -266,7 +274,7 @@ public abstract class BaseLaborController {
 	 * @return 取込結果確認詳細画面ファイル名
 	 */
 	@GetMapping("/result/view/{jobExecutionId}")
-	public String result(@PathVariable Long jobExecutionId, Model model, @PageableDefault(size = 10) Pageable pageable, ResultForm form) {
+	public String result(@PathVariable Long jobExecutionId, Model model, @PageableDefault(size = 15) Pageable pageable, ResultForm form) {
 		Page<MykBatchResultDetail> pageData = this.getService().searchMykBatchResult(jobExecutionId, pageable);
 		model.addAttribute("page", pageData);
 		model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));

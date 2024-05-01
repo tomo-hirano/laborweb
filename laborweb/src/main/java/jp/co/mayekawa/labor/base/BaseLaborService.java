@@ -124,6 +124,12 @@ public abstract class BaseLaborService {
 			} else {
 				record.setDispExitCode("×");
 			}
+
+			// 終了メッセージ
+			if (StringUtils.equals(BatchStatus.STARTED.name(), record.getStatus())
+					&& StringUtils.isEmpty(record.getExitMessage())) {
+				record.setExitMessage("現在実行中です。完了までしばらくお待ちください。");
+			}
 		});
 
 		// 総件数を取得

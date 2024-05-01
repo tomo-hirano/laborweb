@@ -8,6 +8,9 @@
 		<div class="mb-3 mt-3">
 			<button class="btn btn-sm btn-secondary" id="backBtn">戻る</button>
 		</div>
+    <th:block th:if="${message != null}">
+      <div class="alert alert-primary" role="alert" th:text="${message}"></div>
+    </th:block>
 		<div class="card mt-3">
 			<div class="card-body">
 				<form action="#" id="form" th:action="@{./exec}" method="post" th:object="${execForm}">

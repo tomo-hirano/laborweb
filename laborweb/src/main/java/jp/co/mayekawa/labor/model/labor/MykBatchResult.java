@@ -3,6 +3,7 @@ package jp.co.mayekawa.labor.model.labor;
 import java.time.LocalDateTime;
 
 import org.apache.commons.codec.binary.StringUtils;
+import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
 
 import lombok.Data;
@@ -79,7 +80,8 @@ public class MykBatchResult {
 	 * @return 詳細を表示できる場合はtrue、そうでなければfalse
 	 */
 	public boolean isViewDetail() {
-		return !(StringUtils.equals(ExitStatus.FAILED.getExitCode(), this.exitCode)
+		return !(StringUtils.equals(BatchStatus.STARTED.name(), this.status)
+				|| StringUtils.equals(ExitStatus.FAILED.getExitCode(), this.exitCode)
 				|| StringUtils.equals("対象ファイルが存在しなかったため、処理を終了します。", this.exitMessage));
 	}
 }

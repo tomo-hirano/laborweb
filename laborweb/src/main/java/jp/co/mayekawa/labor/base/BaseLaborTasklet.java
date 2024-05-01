@@ -299,6 +299,10 @@ public abstract class BaseLaborTasklet implements Tasklet {
 		return ret;
 	}
 
+	private Integer getDayBySerial(Cell cell) {
+		return this.getIntValue(cell);
+	}
+
 	/**
 	 * セル情報を文字列で取得する。
 	 * 
@@ -451,7 +455,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 
 		Map<String, RumSyu> ret = new HashMap<>();
 		boolean isComplete = true;
-		for (int i = 0; i < 6; i++) {
+		pageLoop: for (int i = 0; i < 6; i++) {
 
 			try {
 				// 行番号は都度リセットする
@@ -508,8 +512,8 @@ public abstract class BaseLaborTasklet implements Tasklet {
 				// 作業時間の列まで強制的に移動する
 				workInfoStartRow += 2;
 
-				Cell workTimeCell;
-				Cell indexCell;
+				Cell workTimeCell = null;
+				Cell indexCell = null;
 
 				do {
 					// 月日を取得
@@ -522,9 +526,18 @@ public abstract class BaseLaborTasklet implements Tasklet {
 						RumSyu entity = new RumSyu();
 						BeanUtils.copyProperties(rumSyu, entity);
 
-						int dayBySerial = this.getIntValue(sheet.getRow(workInfoStartRow).getCell(laborCx.getIndex().getDay()));
-						dayBySerial -= 1;
-						dayBySerial -= (dayBySerial > 60 ? 1 : 0);
+						int dayBySerial = Integer.MIN_VALUE;
+						try {
+							dayBySerial = this.getDayBySerial(sheet.getRow(workInfoStartRow).getCell(laborCx.getIndex().getDay()));
+							dayBySerial -= 1;
+							dayBySerial -= (dayBySerial > 60 ? 1 : 0);
+						} catch (IllegalStateException e) {
+							// ここでこのエラーが発生する場合は、日付読み込み時のエラーが発生している
+							// そのため、上記取得時はログを取得して、次の行へ進ませる。
+							this.setErrorLogs("日付読込時にエラーが発生しています。");
+							isComplete = false;
+							continue pageLoop;
+						}
 
 						// 作業日の設定
 						entity.setSgyodate(initDate.plusDays(dayBySerial).format(dtf));

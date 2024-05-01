@@ -33,7 +33,7 @@ public abstract class BaseReadLaborJobListener implements JobExecutionListener {
 	@Override
 	public void beforeJob(JobExecution jobExecution) {
 		
-		logger.debug("==================== {} ====================", "JOB開始");
+		logger.info("==================== {} ====================", "JOB開始");
 
 		// 画面パラメータの取得
 		// 画面からのパラメータなので、数値であることは前提とする
@@ -92,6 +92,6 @@ public abstract class BaseReadLaborJobListener implements JobExecutionListener {
 
 		getBatchResultMapper().updateAfterJob(entity);
 
-		logger.debug("==================== {} ====================", "JOB終了");
+		logger.info("==================== {} ====================", "JOB終了");
 	}
 }
