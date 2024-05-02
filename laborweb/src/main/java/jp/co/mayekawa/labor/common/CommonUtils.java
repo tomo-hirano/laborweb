@@ -25,7 +25,7 @@ public class CommonUtils {
 	 * @return ディレクトリ一覧
 	 * @throws IOException ディレクトリ一覧取得時
 	 */
-	public List<Path> getDirList(Path path, String skipDir) throws IOException {
+	public static List<Path> getDirList(Path path, String skipDir) throws IOException {
 
 		List<Path> targetDirs = new ArrayList<>();
 		// パスを取得
@@ -52,7 +52,7 @@ public class CommonUtils {
 	 * @param s 対象文字列
 	 * @return 変換結果
 	 */
-	public String toHalfWidth(String s) {
+	public static String toHalfWidth(String s) {
 		StringBuilder sb = new StringBuilder(s);
 		for (int i = 0; i < s.length(); i++) {
 			char c = s.charAt(i);
@@ -69,7 +69,7 @@ public class CommonUtils {
 	 * @param str 文字列
 	 * @return 数値だけの場合true、そうでなければfalse。
 	 */
-	public boolean isNumeric(String str) {
+	public static boolean isNumeric(String str) {
 		return str != null && str.matches("[-+]?\\d*\\.?\\d+");
 	}
 

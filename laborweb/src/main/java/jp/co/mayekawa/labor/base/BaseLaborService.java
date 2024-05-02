@@ -24,7 +24,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -46,12 +45,6 @@ import jp.co.mayekawa.labor.model.labor.RumSyu;
  * 既定Service。
  */
 public abstract class BaseLaborService {
-
-	/**
-	 * ユーティリティクラス。
-	 */
-	@Autowired
-	CommonUtils commonUtils;
 
 	/**
 	 * バッチ結果詳細Mapper取得処理。
@@ -234,7 +227,7 @@ public abstract class BaseLaborService {
 
 		Path path = Paths.get(getConfigValue(MykConfigKey.FILE_ROOT_PATH));
 		String skipDir = getConfigValue(MykConfigKey.SKIP_DIRS);
-		commonUtils.getDirList(path, skipDir).stream().forEach((data) -> {
+		CommonUtils.getDirList(path, skipDir).stream().forEach((data) -> {
 			String value = StringUtils.remove(data.toString(), path.toString());
 			Map<String, String> map = new HashMap<>();
 			map.put("label", value);

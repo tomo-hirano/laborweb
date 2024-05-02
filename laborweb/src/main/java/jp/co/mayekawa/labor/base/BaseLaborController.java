@@ -194,6 +194,32 @@ public abstract class BaseLaborController {
 	}
 
 	/**
+	 * ページネーションヘルパー作成処理。
+	 * 
+	 * @param page 対象データ
+	 * @return ページネーションヘルパー
+	 */
+	private PagenationHelper makePagenationHelper(Page<?> page) {
+		int dispPageSize = Integer.parseInt(this.getService().getConfigValue(MykConfigKey.DISP_PAGE_SIZE));
+		return new PagenationHelper(page.getNumber(), page.getSize(), page.getTotalPages(), dispPageSize);
+	}
+
+	/**
+	 * 取込結果確認Model設定処理。
+	 * 
+	 * @param model    Model
+	 * @param pageable ページ情報
+	 * @param form     実行結果Form
+	 */
+	private void setResultModel(Model model, Pageable pageable, ResultForm form) {
+		Page<MykBatchResult> pageData = this.getResult(form, pageable);
+		model.addAttribute("page", pageData);
+		model.addAttribute("ph", this.makePagenationHelper(pageData));
+		model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
+		model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(form.getClosingDate()));
+	}
+
+	/**
 	 * 実行結果画面。
 	 * 
 	 * @param model Model
@@ -212,22 +238,13 @@ public abstract class BaseLaborController {
 		if (!StringUtils.isEmpty(page)) {
 			// ページ遷移で移動してきた場合
 			ResultForm sessionForm = (ResultForm) session.getAttribute(this.SES_RESULT_FORM);
-
-			Page<MykBatchResult> pageData = this.getResult(sessionForm, pageable);
-			model.addAttribute("page", pageData);
-			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
-			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(sessionForm.getClosingDate()));
-			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(sessionForm.getClosingDate()));
+			this.setResultModel(model, pageable, sessionForm);
 			model.addAttribute(sessionForm);
 
 		} else {
 			// 初期表示時の場合
 			form.setClosingDate(batchExecTerm.entrySet().stream().findFirst().get().getKey());
-			Page<MykBatchResult> pageData = this.getResult(form, pageable);
-			model.addAttribute("page", pageData);
-			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
-			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(form.getClosingDate()));
-			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
+			this.setResultModel(model, pageable, form);
 			model.addAttribute(form);
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_RESULT_FORM, form);
@@ -249,11 +266,7 @@ public abstract class BaseLaborController {
 		
 		if (!bindingResult.hasErrors()) {
 			// エラーが発生していない場合は、検索処理を行う
-			Page<MykBatchResult> pageData = this.getResult(form, pageable);
-			model.addAttribute("page", pageData);
-			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
-			model.addAttribute("isDownloadableCsv", this.getService().isDownloadableCsv(form.getClosingDate()));
-			model.addAttribute("csvLabel", this.getService().makeCsvBtnLbl(form.getClosingDate()));
+			this.setResultModel(model, pageable, form);
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_RESULT_FORM, form);
 		}
@@ -277,7 +290,7 @@ public abstract class BaseLaborController {
 	public String result(@PathVariable Long jobExecutionId, Model model, @PageableDefault(size = 15) Pageable pageable, ResultForm form) {
 		Page<MykBatchResultDetail> pageData = this.getService().searchMykBatchResult(jobExecutionId, pageable);
 		model.addAttribute("page", pageData);
-		model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+		model.addAttribute("ph", this.makePagenationHelper(pageData));
 		return "result-view";
 	}
 
@@ -374,7 +387,7 @@ public abstract class BaseLaborController {
 			Page<RumSyu> pageData = this.searchRumSyuData(sessionForm, pageable);
 			model.addAttribute("page", pageData);
 			// ページ情報
-			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+			model.addAttribute("ph", this.makePagenationHelper(pageData));
 			model.addAttribute(sessionForm);
 		} else {
 			// 通常遷移
@@ -403,7 +416,7 @@ public abstract class BaseLaborController {
 			Page<RumSyu> pageData = this.searchRumSyuData(form, pageable);
 			model.addAttribute("page", pageData);
 			// ページ情報
-			model.addAttribute("ph", new PagenationHelper(pageData.getNumber(), pageData.getSize(), pageData.getTotalPages(), 9));
+			model.addAttribute("ph", this.makePagenationHelper(pageData));
 			// 検索条件をセッションに保存する
 			session.setAttribute(this.SES_DETAIL_FORM, form);
 		}

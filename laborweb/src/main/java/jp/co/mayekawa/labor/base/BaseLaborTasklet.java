@@ -55,12 +55,6 @@ import jp.co.mayekawa.labor.model.master.TConstOrd;
 public abstract class BaseLaborTasklet implements Tasklet {
 
 	/**
-	 * ユーティリティクラス。
-	 */
-	@Autowired
-	protected CommonUtils commonUtils;
-
-	/**
 	 * 工事受注データVIEWMapper。
 	 */
 	@Autowired
@@ -254,7 +248,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			break;
 		case STRING:
 			String cellValue = StringUtils.strip(cell.getStringCellValue());
-			if (commonUtils.isNumeric(cellValue)) {
+			if (CommonUtils.isNumeric(cellValue)) {
 				ret = Double.valueOf(cellValue);
 			}
 			break;
@@ -287,7 +281,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			break;
 		case STRING:
 			String cellValue = StringUtils.strip(cell.getStringCellValue());
-			if (commonUtils.isNumeric(cellValue)) {
+			if (CommonUtils.isNumeric(cellValue)) {
 				ret = Integer.parseInt(cellValue);
 			}
 			break;
@@ -810,7 +804,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			this.jobExecutionId = contribution.getStepExecution().getJobExecution().getId();
 
 			String skipDir = this.getConfigValue(MykConfigKey.SKIP_DIRS);
-			List<Path> targetDirs = commonUtils.getDirList(path, skipDir);
+			List<Path> targetDirs = CommonUtils.getDirList(path, skipDir);
 
 			int fileCount = 0;
 			int execCount = 0;

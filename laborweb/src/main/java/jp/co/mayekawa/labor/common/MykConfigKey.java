@@ -31,4 +31,7 @@ public final class MykConfigKey {
 
 	/** CSVダウンロードラベル */
 	public static final String CSV_DOWNLOAD_LABEL = "K009";
+
+	/** 表示ページ数 */
+	public static final String DISP_PAGE_SIZE = "K010";
 }
