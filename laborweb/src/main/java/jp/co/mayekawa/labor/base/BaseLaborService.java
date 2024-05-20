@@ -235,6 +235,9 @@ public abstract class BaseLaborService {
 			ret.add(map);
 		});
 
+		// ディレクトリ名でソートする
+		ret.sort(Comparator.comparing((Map<String, String> map) -> map.get("label")));
+
 		return ret;
 	}
 

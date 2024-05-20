@@ -173,15 +173,21 @@ public abstract class BaseLaborController {
 
 		laborJobLauncher.run(getJob(), builder.toJobParameters());
 
-		redirectAttributes.addFlashAttribute("exec", "1");
-
 		// リダイレクト先のURLを作成して戻す
 		String url = StringUtils.replace(ServletUriComponentsBuilder.fromCurrentRequestUri().toUriString(),
 				ServletUriComponentsBuilder.fromCurrentContextPath().toUriString(), StringUtils.EMPTY);
 		Matcher matcher = Pattern.compile("(\\/ri)\\/").matcher(url);
 		String path = matcher.find() ? matcher.group(1) : StringUtils.EMPTY;
 
-		return String.format("redirect:%s/exec", path);
+		return String.format("redirect:%s/done", path);
+	}
+
+	/**
+	 * バッチ実行完了画面。
+	 */
+	@GetMapping("/done")
+	public String doneBatch() {
+		return "exec-done";
 	}
 
 	/**
