@@ -32,8 +32,14 @@
   <!--
     const btn = document.getElementById('backBtn');
     btn.addEventListener('click', () => {
+      // 現在のURLを取得する
+      const pathName = location.pathname;
+      // コンテキストパスを取得
       const contextPath = /*[[ @{/} ]]*/ '';
-      location.href = contextPath + "result";
+      // 前川総研判定
+      const ret = pathName.replace(contextPath, '').match(/ri\//g);
+      // ページ遷移
+      location.href = contextPath + (ret == null ? '' : ret[0]) + "result";
     });
   //-->
   </script>
