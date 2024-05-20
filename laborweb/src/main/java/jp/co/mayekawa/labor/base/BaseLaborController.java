@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.batch.core.Job;
@@ -37,6 +39,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.fasterxml.jackson.dataformat.csv.CsvGenerator.Feature;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
@@ -172,7 +175,13 @@ public abstract class BaseLaborController {
 
 		redirectAttributes.addFlashAttribute("exec", "1");
 
-		return "redirect:/exec";
+		// リダイレクト先のURLを作成して戻す
+		String url = StringUtils.replace(ServletUriComponentsBuilder.fromCurrentRequestUri().toUriString(),
+				ServletUriComponentsBuilder.fromCurrentContextPath().toUriString(), StringUtils.EMPTY);
+		Matcher matcher = Pattern.compile("(\\/ri)\\/").matcher(url);
+		String path = matcher.find() ? matcher.group(1) : StringUtils.EMPTY;
+
+		return String.format("redirect:%s/exec", path);
 	}
 
 	/**
