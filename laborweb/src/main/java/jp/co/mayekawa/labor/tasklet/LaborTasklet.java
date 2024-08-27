@@ -91,4 +91,14 @@ public class LaborTasklet extends BaseLaborTasklet {
 	protected Logger getLogger() {
 		return this.logger;
 	}
+
+	@Override
+	protected void checkInputCorrelation(RumSyu rumSyu) throws IncorrProjectException {
+		// プロジェクト区分と、作業区分の組み合わせをチェックする
+		if (StringUtils.equals("0", rumSyu.getPrjcttyp()) && StringUtils.equals("SG000", rumSyu.getSgyotyp2())) {
+			// プロジェクト区分 = "0"(直接PJ)、かつ、作業区分2 = "SG000"の場合
+			throw new IncorrProjectException(String.format("直接JPの場合、実行予算コード:SG000 は指定できません。　PJ番号：%s, 受注番号：%s, 受注行番号：%s",
+					rumSyu.getPrjctno(), rumSyu.getJcuno(), rumSyu.getJcugyono()), super.getFile());
+		}
+	}
 }

@@ -71,4 +71,9 @@ public class MykriLaborTasklet extends BaseLaborTasklet {
 	protected Logger getLogger() {
 		return this.logger;
 	}
+
+	@Override
+	protected void checkInputCorrelation(RumSyu rumSyu) throws IncorrProjectException {
+		// 何もしない
+	}
 }

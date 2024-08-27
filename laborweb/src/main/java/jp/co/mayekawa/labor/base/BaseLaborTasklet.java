@@ -149,6 +149,16 @@ public abstract class BaseLaborTasklet implements Tasklet {
 	protected abstract RumSyu setRumSyuPrjInfo(RumSyu rumSyu, Map<String, TConstOrd> kojJcuDataViewMap) throws IncorrProjectException;
 
 	/**
+	 * 入力情報相関チェック処理。
+	 * 
+	 * @param rumSyu 労務集計
+	 * @param kojJcuDataViewMap 工事受注データViewのマッピング
+	 * @return 労務集計
+	 * @throws IncorrProjectException プロジェクト情報が正しくない場合
+	 */
+	protected abstract void checkInputCorrelation(RumSyu rumSyu) throws IncorrProjectException;
+
+	/**
 	 * バッチ結果詳細メッセージ設定処理。
 	 * 
 	 * @param mykBatchResultDetail バッチ結果詳細
@@ -502,6 +512,9 @@ public abstract class BaseLaborTasklet implements Tasklet {
 				rumSyu.setSgyotyp1(StringUtils.isEmpty(sgyoTyp1) ? StringUtils.EMPTY : StringUtils.leftPad(sgyoTyp1, 2, "0")); // 作業区分1
 
 				rumSyu.setNipbrityp("0"); // 日報分類区分（固定値）
+
+				// 相関チェックを行う
+				this.checkInputCorrelation(rumSyu);
 
 				// 作業時間の列まで強制的に移動する
 				workInfoStartRow += 2;
