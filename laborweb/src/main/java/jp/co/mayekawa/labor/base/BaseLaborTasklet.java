@@ -684,7 +684,9 @@ public abstract class BaseLaborTasklet implements Tasklet {
 				break;
 			}
 		} else {
-			Pattern pattern = Pattern.compile("([０-９]+)月");
+			// 特殊なシート名でない限り、1～9月は全角、10～12月は半角で記載されています。
+			// シートのタイトルにある月表記はすべて全角数値なので判定処理を分岐している。
+			Pattern pattern = Pattern.compile("([０-９]|[0-2]+)月");
 			for (int i = 0; i < numberOfSheets; i++) {
 				Sheet workSheet = workbook.getSheetAt(i);
 				if (!StringUtils.equals(sheetName, this.toHalfWidth(workSheet.getSheetName()))) {
