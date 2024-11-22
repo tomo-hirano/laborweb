@@ -275,7 +275,10 @@ public abstract class BaseLaborService {
 	 * @return ダウンロードできる場合はtrue、そうでなければfalse
 	 */
 	public boolean isDownloadableCsv(String kkiym) {
-		return this.getBatchResultMapper().countDownloadableResult(kkiym) > 0;
+		// 元々正常な取込完了バッチの存在を確認していたが
+		// CSVをOBICに取り込む際、ユーザIDの登録状況によって取り込めない場合があることから
+		// その判断を早く実施したいとの要望から、CSVの出力対象が一件以上あれば、ダウンロードできるようにする
+		return this.getRumSyuMapper().countCsvData(kkiym) > 0;
 	}
 
 	/**

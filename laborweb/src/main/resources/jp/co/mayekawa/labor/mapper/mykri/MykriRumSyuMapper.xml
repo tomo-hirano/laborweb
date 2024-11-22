@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="jp.co.mayekawa.labor.mapper.mykri.MykriRumSyuMapper">
-	<select id="selectCsvData" parameterType="string" resultType="jp.co.mayekawa.labor.model.labor.LaborCsvData">
+  <!-- CsvData検索処理共通 -->
+  <sql id="inc_selectCsvData">
 SELECT
     X.kkiym
     , X.tancd
@@ -70,6 +71,10 @@ GROUP BY
     , X.sgyotyp3 
 HAVING
     SUM(X.sgyotime) > 0 
+  </sql>
+  <!-- CsvData検索処理共通 -->
+  <select id="selectCsvData" parameterType="string" resultType="jp.co.mayekawa.labor.model.labor.LaborCsvData">
+<include refid="inc_selectCsvData" />
 ORDER BY
     X.kkiym
     , X.tancd
@@ -78,7 +83,17 @@ ORDER BY
     , X.jcugyono
     , X.sgyotyp1
     , X.sgyotyp2
-	</select>
+  </select>
+  <!-- CsvData件数取得処理 -->
+  <select id="countCsvData" parameterType="string" resultType="_long">
+SELECT
+    COUNT(*) 
+FROM
+    ( 
+<include refid="inc_selectCsvData" />
+    ) XX
+  </select>
+
 	<insert id="insertExcelData" parameterType="jp.co.mayekawa.labor.model.labor.RumSyu">
 INSERT 
 INTO rumsyu( 

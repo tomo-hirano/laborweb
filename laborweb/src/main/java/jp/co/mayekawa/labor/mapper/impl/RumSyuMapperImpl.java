@@ -22,6 +22,14 @@ public interface RumSyuMapperImpl {
 	List<LaborCsvData> selectCsvData(String kkiym);
 
 	/**
+	 * CSV出力データ件数取得処理。
+	 * 
+	 * @param kkiym 会計年度
+	 * @return 件数
+	 */
+	long countCsvData(String kkiym);
+
+	/**
 	 * エクセル情報登録処理。
 	 * 
 	 * @param rumSyu 労務費集計表
