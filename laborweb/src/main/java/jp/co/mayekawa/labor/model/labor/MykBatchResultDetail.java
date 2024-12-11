@@ -43,6 +43,11 @@ public class MykBatchResultDetail {
 	 */
 	public String fileName;
 
+    /**
+     * 担当者コード
+     */
+    private String tanCd;
+
 	/**
 	 * データ件数
 	 */

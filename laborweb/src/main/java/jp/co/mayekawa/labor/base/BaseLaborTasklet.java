@@ -99,6 +99,11 @@ public abstract class BaseLaborTasklet implements Tasklet {
 	 */
 	private File file;
 
+    /**
+     * 担当者コード
+     */
+    private String tanCd;
+
 	/**
 	 * 工事受注データViewのマッピング
 	 */
@@ -176,6 +181,9 @@ public abstract class BaseLaborTasklet implements Tasklet {
 		if (!map.containsKey(file)) {
 			map.put(file, new ArrayList<>());
 		}
+        if (!StringUtils.isEmpty(this.tanCd)) {
+            mykBatchResultDetail.setTanCd(this.tanCd);
+        }
 		map.get(file).add(mykBatchResultDetail);
 	}
 
@@ -438,11 +446,10 @@ public abstract class BaseLaborTasklet implements Tasklet {
 				StringUtils.leftPad(String.valueOf(execMonth), 2, "0"));
 
 		// 社員番号
-		String tancd = "";
 		try {
-			tancd = String.format("%06d", this.getIntValue(sheet.getRow(rowCx.getEmpNo()).getCell(colCx.getEmpNo())));
+			tanCd = String.format("%06d", this.getIntValue(sheet.getRow(rowCx.getEmpNo()).getCell(colCx.getEmpNo())));
 		} catch (IllegalStateException ie) {
-			tancd = String.format("%6s", this.getStringValue(sheet.getRow(rowCx.getEmpNo()).getCell(colCx.getEmpNo()))).replace(" ", "0");
+			tanCd = String.format("%6s", this.getStringValue(sheet.getRow(rowCx.getEmpNo()).getCell(colCx.getEmpNo()))).replace(" ", "0");
 		}
 
 		if (this.kojJcuDataViewMap == null) {
@@ -493,7 +500,7 @@ public abstract class BaseLaborTasklet implements Tasklet {
 
 				RumSyu rumSyu = new RumSyu();
 				rumSyu.setKkiym(fiscalYm); // 会計年月
-				rumSyu.setTancd(tancd); // 担当者コード
+				rumSyu.setTancd(tanCd); // 担当者コード
 				rumSyu.setColno(pageNo * 6 + (i + 1)); // 項番
 				rumSyu.setPrjctno(StringUtils.strip(projectNo)); // PJ番号
 				rumSyu.setJcuno(orderNo); // 受注番号
@@ -827,6 +834,9 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			for (Path targetDir : targetDirs) {
 				File dir = targetDir.toFile();
 				for (File file : dir.listFiles()) {
+
+                    // 担当者コードの初期化
+                    this.tanCd = StringUtils.EMPTY;
 
 					if (!this.isTargetFile(file)) {
 						// 対象のファイルでない場合は、次のファイルとする

@@ -432,39 +432,41 @@ public abstract class BaseLaborService {
 		return new PageImpl<>(resultList, pageable, totalCount);
 	}
 
-	/**
-	 * 労務費集計表取込明細エクセルファイル作成処理。
-	 * 
-	 * @param jobExecutionId Job実行ID
-	 * @return 労務費集計表取込明細エクセルファイル
-	 * @throws IOException ファイル出力時
-	 */
-	public Workbook createResultDetailWorkbook(Long jobExecutionId) throws IOException {
+    /**
+     * 労務費集計表取込明細エクセルファイル作成処理。
+     * 
+     * @param jobExecutionId Job実行ID
+     * @return 労務費集計表取込明細エクセルファイル
+     * @throws IOException ファイル出力時
+     */
+    public Workbook createResultDetailWorkbook(Long jobExecutionId) throws IOException {
 
-		// 対象となるログ情報を取得する
-		List<MykBatchResultDetail> resultList = this.getResultDetailData(jobExecutionId);
+        // 対象となるログ情報を取得する
+        List<MykBatchResultDetail> resultList = this.getResultDetailData(jobExecutionId);
 
-		Workbook workbook = new XSSFWorkbook(this.getTemplateFile());
-		short defaultRowHeight = workbook.getSheetAt(0).getDefaultRowHeight();
-		// 最初のシートを取得する
-		Sheet sheet = workbook.getSheetAt(0);
+        Workbook workbook = new XSSFWorkbook(this.getTemplateFile());
+        short defaultRowHeight = workbook.getSheetAt(0).getDefaultRowHeight();
+        // 最初のシートを取得する
+        Sheet sheet = workbook.getSheetAt(0);
 
-		for (int i = 0, n = resultList.size(); i < n; i++) {
-			MykBatchResultDetail result = resultList.get(i);
-			Row row = sheet.createRow(i + 1);
-			row.setHeight(defaultRowHeight);
-			this.setCellValue(row, 0, result.getFilePath());
-			this.setCellValue(row, 1, result.getFileName());
-			this.setCellValue(row, 2, result.getMessage());
-			this.setCellValue(row, 3, result.getDataCount());
-		}
+        for (int i = 0, n = resultList.size(); i < n; i++) {
+            int j = 0;
+            MykBatchResultDetail result = resultList.get(i);
+            Row row = sheet.createRow(i + 1);
+            row.setHeight(defaultRowHeight);
+            this.setCellValue(row, j++, result.getFilePath());
+            this.setCellValue(row, j++, result.getFileName());
+            this.setCellValue(row, j++, result.getTanCd());
+            this.setCellValue(row, j++, result.getMessage());
+            this.setCellValue(row, j++, result.getDataCount());
+        }
 
-		for (int i = 0; i < 4; i++) {
-			sheet.autoSizeColumn(i);
-		}
+        for (int i = 0; i < 4; i++) {
+            sheet.autoSizeColumn(i);
+        }
 
-		return workbook;
-	}
+        return workbook;
+    }
 
 	/**
 	 * 設定更新処理。

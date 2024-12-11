@@ -17,6 +17,7 @@ SELECT
     result_detail_id
     , file_path
     , file_name
+    , tan_cd
     , data_count
     , message 
 <include refid="inc_select" />
@@ -48,6 +49,9 @@ INTO myk_batch_result_detail(
     job_execution_id
     , file_path
     , file_name
+<if test="tanCd != null">
+    , tan_cd
+</if>
     , data_count
     , message_type
     , message
@@ -56,6 +60,9 @@ VALUES (
     #{jobExecutionId}
     , #{filePath}
     , #{fileName}
+<if test="tanCd != null">
+    , #{tanCd}
+</if>
     , #{dataCount}
     , #{messageType}
     , #{message}
