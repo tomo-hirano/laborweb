@@ -115,6 +115,20 @@
 	</dependencies>
 
 	<profiles>
+    <profile>
+      <id>develop</id>
+      <build>
+        <resources>
+          <resource>
+            <directory>src/main/resources</directory>
+          </resource>
+          <resource>
+            <directory>src/develop/resources</directory>
+            <filtering>true</filtering>
+          </resource>
+        </resources>
+      </build>
+    </profile>
 		<profile>
 			<id>live</id>
 			<build>

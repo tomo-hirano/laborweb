@@ -114,7 +114,7 @@ public abstract class BaseLaborController {
 	public String exec(@ModelAttribute("exec") String exec, Model model, ExecForm form)  {
 
 		model.addAttribute("messageToPath", getService().getMessageToPath());
-		model.addAttribute("closingDateList", getService().getBatchExecTerm());
+		model.addAttribute("closingDateList", getService().getBatchExecTermForExec());
 		model.addAttribute(form);
 
 		if (!StringUtils.isEmpty(exec)) {
@@ -159,7 +159,7 @@ public abstract class BaseLaborController {
 
 		if (bindingResult.hasErrors()) {
 			// エラーが発生していた場合は、画面を再表示するための設定を行う
-			model.addAttribute("closingDateList", getService().getBatchExecTerm());
+			model.addAttribute("closingDateList", getService().getBatchExecTermForExec());
 			model.addAttribute(form);
 			return "exec";
 		}

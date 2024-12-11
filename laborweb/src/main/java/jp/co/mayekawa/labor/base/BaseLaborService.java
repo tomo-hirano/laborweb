@@ -173,6 +173,61 @@ public abstract class BaseLaborService {
 		return csvDataList;
 	}
 
+    /**
+     * バッチ実行年月取得処理。
+     * 
+     * @return
+     */
+    public Map<String, String> getBatchExecTermForExec() {
+
+        DateTimeFormatter labelFormatter = DateTimeFormatter.ofPattern("yyyy年MM月");
+        DateTimeFormatter keyFormatter = DateTimeFormatter.ofPattern("yyyyMM");
+
+        int endOfClosing = Integer.parseInt(getConfigValue(MykConfigKey.END_OF_CLOSING));
+
+        Map<String, String> map = new TreeMap<>(new Comparator<String>() {
+            public int compare(String m, String n) {
+                return m.compareTo(n) * -1;
+            }
+        });
+
+        LocalDate now = LocalDate.now();
+
+        // 取込月切替日を元に日付を取得する。
+        LocalDate targetDate = now;
+        int endOfMonth = now.withDayOfMonth(1).plusMonths(1).minusDays(1).getDayOfMonth();
+        targetDate = (endOfMonth < endOfClosing) ? now.withDayOfMonth(endOfMonth) : now.withDayOfMonth(endOfClosing);
+        // 現在日付 < 取込付切替日を元にした日付 の場合、現在日付 - 1ヶ月から実行年月を作成する。
+        boolean isBefore = now.isBefore(targetDate);
+
+        boolean readLastLabor = false;
+        if (now.getMonthValue() == 1 && now.getDayOfMonth() < endOfClosing) {
+            // 1/1 <= 現在日付 < 取込付切替日 の場合
+            // 12/21～12/31 分の取込を行う想定なので、その取込を可能にしておく。
+            readLastLabor = true;
+        } else if (isBefore) {
+            // 上記以外で、取込月切替日より前の日付だった場合は、開始月を減らす
+            now = now.minusMonths(1);
+        }
+
+        int pastTerm = Integer.parseInt(getConfigValue(MykConfigKey.PAST_TERM));
+        for (int i = 0; i < pastTerm; i++) {
+            LocalDate listDate = now.minusMonths(i);
+            if (listDate.getMonthValue() == 1) {
+                // 1月は、ラベルが少し特殊なので、手動でラベルを変更しておく
+                if (!readLastLabor) {
+                    map.put(listDate.format(keyFormatter), listDate.format(labelFormatter) + "②");
+                }
+                map.put(listDate.minusYears(1).format(DateTimeFormatter.ofPattern("yyyy")) + "13",
+                        listDate.format(labelFormatter) + "①（～12月末）");
+                continue;
+            }
+            map.put(listDate.format(keyFormatter), listDate.format(labelFormatter));
+        }
+
+        return map;
+    }
+
 	/**
 	 * バッチ実行年月取得処理。
 	 * 
