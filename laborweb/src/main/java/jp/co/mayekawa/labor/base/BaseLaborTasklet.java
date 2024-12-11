@@ -163,29 +163,30 @@ public abstract class BaseLaborTasklet implements Tasklet {
 	 */
 	protected abstract void checkInputCorrelation(RumSyu rumSyu) throws IncorrProjectException;
 
-	/**
-	 * バッチ結果詳細メッセージ設定処理。
-	 * 
-	 * @param mykBatchResultDetail バッチ結果詳細
-	 */
-	private void setDetailMessage(MykBatchResultDetail mykBatchResultDetail) {
-		String parent = this.file.getParent();
-		String file = this.file.getName();
-		if (this.batchLogs == null) {
-			this.batchLogs = new TreeMap<>();
-		}
-		if (!this.batchLogs.containsKey(parent)) {
-			batchLogs.put(parent, new TreeMap<>());
-		}
-		Map<String, List<MykBatchResultDetail>> map = batchLogs.get(parent);
-		if (!map.containsKey(file)) {
-			map.put(file, new ArrayList<>());
-		}
+    /**
+     * バッチ結果詳細メッセージ設定処理。
+     * 
+     * @param mykBatchResultDetail バッチ結果詳細
+     */
+    private void setDetailMessage(MykBatchResultDetail mykBatchResultDetail) {
+        String parent = this.file.getParent();
+        String file = this.file.getName();
+        if (this.batchLogs == null) {
+            this.batchLogs = new TreeMap<>();
+        }
+        if (!this.batchLogs.containsKey(parent)) {
+            batchLogs.put(parent, new TreeMap<>());
+        }
+        Map<String, List<MykBatchResultDetail>> map = batchLogs.get(parent);
+        if (!map.containsKey(file)) {
+            map.put(file, new ArrayList<>());
+        }
         if (!StringUtils.isEmpty(this.tanCd)) {
+            // 担当者コードが読み込めていた場合は、担当者コードも設定
             mykBatchResultDetail.setTanCd(this.tanCd);
         }
-		map.get(file).add(mykBatchResultDetail);
-	}
+        map.get(file).add(mykBatchResultDetail);
+    }
 
 	/**
 	 * 完了ログ設定処理。
