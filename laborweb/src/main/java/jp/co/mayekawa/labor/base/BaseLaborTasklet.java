@@ -188,19 +188,19 @@ public abstract class BaseLaborTasklet implements Tasklet {
         map.get(file).add(mykBatchResultDetail);
     }
 
-	/**
-	 * 完了ログ設定処理。
-	 * 
-	 * @param message ログ情報
-	 * @param count 件数
-	 */
-	private void setCompleteLogs(String message, int count) {
-		MykBatchResultDetail detail = new MykBatchResultDetail();
-		detail.setMessageType(MykBatchResultDetail.TYPE_INFO);
-		detail.setMessage(message);
-		detail.setDataCount(count);
-		this.setDetailMessage(detail);
-	}
+    /**
+     * 完了ログ設定処理。
+     * 
+     * @param count 登録件数
+     * @param deleteCount 削除件数
+     */
+    private void setCompleteLog(int count, int deleteCount) {
+        MykBatchResultDetail detail = new MykBatchResultDetail();
+        detail.setMessageType(deleteCount == 0 ? MykBatchResultDetail.TYPE_INFO :  MykBatchResultDetail.TYPE_WARN);
+        detail.setMessage(deleteCount == 0 ? "登録完了" : "労務情報が上書きされています。確認してください。");
+        detail.setDataCount(count);
+        this.setDetailMessage(detail);
+    }
 
 	/**
 	 * エラーログ設定処理。
@@ -391,35 +391,39 @@ public abstract class BaseLaborTasklet implements Tasklet {
 		});
 	}
 
-	/**
-	 * 登録対象労務情報削除処理。
-	 * 
-	 * @param rumSyu 労務集計マップ
-	 */
-	private void deleteCurrentRumData(Map<String, RumSyu> rumSyu) {
-		
-		if (rumSyu.isEmpty()) {
-			return;
-		}
+    /**
+     * 登録対象労務情報削除処理。
+     * 
+     * @param rumSyu 労務集計マップ
+     */
+    private int deleteCurrentRumData(Map<String, RumSyu> rumSyu) {
 
-		RumSyu model = rumSyu.values().iterator().next();
-		Map<String, Object> param = new HashMap<>();
-		param.put("kkiym", model.getKkiym());
-		param.put("tancd", model.getTancd());
-		if (this.execmonth == 12) {
-			// 12月分の取込だった場合は、11/21-12/20までを対象とする
-			param.put("isbefore", "1");
-		} else if (this.execmonth == 13) {
-			// 12月末分の取込だった場合は、12/21-12/31までを対象とする
-			param.put("isafter", "1");
-		}
+        int ret = 0;
 
-		this.getLogger().debug(String.format("会計年月： %s", model));
-		int ret = getRumSyuMapper().delete(param);
-		if (ret > 0) {
-			this.getLogger().debug(String.format("登録済データを削除しています。　削除件数： %s 件", ret));
-		}
-	}
+        if (rumSyu.isEmpty()) {
+            return ret;
+        }
+
+        RumSyu model = rumSyu.values().iterator().next();
+        Map<String, Object> param = new HashMap<>();
+        param.put("kkiym", model.getKkiym());
+        param.put("tancd", model.getTancd());
+        if (this.execmonth == 12) {
+            // 12月分の取込だった場合は、11/21-12/20までを対象とする
+            param.put("isbefore", "1");
+        } else if (this.execmonth == 13) {
+            // 12月末分の取込だった場合は、12/21-12/31までを対象とする
+            param.put("isafter", "1");
+        }
+
+        this.getLogger().debug(String.format("会計年月： %s", model));
+        ret = getRumSyuMapper().delete(param);
+        if (ret > 0) {
+            this.getLogger().debug(String.format("登録済データを削除しています。　削除件数： %s 件", ret));
+        }
+
+        return ret;
+    }
 
 	/**
 	 * エクセル情報（ページ単位）で取得する。
@@ -754,13 +758,13 @@ public abstract class BaseLaborTasklet implements Tasklet {
 			Map<String, RumSyu> readExcelSheet = this.readExcelSheet(sheet);
 
 			// 当月データを削除する
-			this.deleteCurrentRumData(readExcelSheet);
+			int deleteCount = this.deleteCurrentRumData(readExcelSheet);
 
 			// 読み込んだ情報をDBに書き込みを行う。
 			this.writeExcelData(readExcelSheet);
 
-			// 完了メッセージを登録
-			this.setCompleteLogs("登録完了", readExcelSheet.keySet().size());
+            // 完了メッセージを登録
+            this.setCompleteLog(readExcelSheet.keySet().size(), deleteCount);
 		}
 
 		// 現在のディレクトリから、バックアップディレクトリの存在チェックを行う
